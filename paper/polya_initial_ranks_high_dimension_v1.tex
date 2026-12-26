@@ -1,0 +1,1326 @@
+
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,mathtools,microtype,booktabs,enumitem}
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{xcolor,eso-pic}
+\definecolor{slatenavy}{HTML}{4A607A}
+\AddToShipoutPictureBG{\AtPageLowerLeft{\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{11mm}){\color{slatenavy}\rule{1.3mm}{1.3mm}}\put(\LenToUnit{\dimexpr\paperwidth-13.3mm\relax},\LenToUnit{\dimexpr\paperheight-12.3mm\relax}){\color{slatenavy}\rule{1.3mm}{1.3mm}}}}
+\usepackage[colorlinks=true,urlcolor=blue,linkcolor=black,citecolor=black,hypertexnames=false]{hyperref}
+\emergencystretch=1.5em
+\raggedbottom
+\hypersetup{
+  pdftitle={High-Dimensional Drums of Any Shape Obey P\'olya's (1954) Conjecture at Every Tone up to a Superexponential Rank},
+  pdfauthor={Dave Goel}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{conjecture}[theorem]{Conjecture}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\makeatletter\renewcommand{\paragraph}{\@startsection{paragraph}{4}{0pt}{0.6\baselineskip}{-0.6em}{\normalfont\itshape}}\makeatother
+
+\title[P\'olya's conjecture for the first eigenvalues in high dimension]{High-Dimensional Drums of Any Shape Obey P\'olya's (1954) Conjecture at Every Tone up to a Superexponential Rank}
+\author{Dave Goel}
+\subjclass[2020]{Primary 35P15; Secondary 35P20, 60J65, 52A40}
+\keywords{P\'olya's conjecture, Dirichlet eigenvalues, Weyl law, high dimension, Lieb--Thirring inequalities, rearrangement inequalities, Brownian bridge}
+
+\begin{document}
+
+\maketitle
+
+\begin{center}
+\vspace{-1.2\baselineskip}
+\footnotesize $\vphantom{1}$\href{https://doi.org/10.5281/zenodo.25653674}{December 26, 2026, 10:35 UTC}\footnotemark[1] \textperiodcentered{} \href{https://mathpreprints.org/LTHJV.NZZDV}{mathpreprints.org/LTHJV.NZZDV}
+\end{center}
+\vspace{0.5\baselineskip}
+
+\begin{abstract}
+For every open set of finite positive volume in $\mathbb R^d$, we prove the strict Dirichlet P\'olya inequality for every eigenvalue of index at most $(1.825\sqrt d)^d$ when $d$ is sufficiently large. The dimension threshold is independent of the set. In the same large dimensions, for bounded convex domains we obtain all indices through $(cd)^d$ for an absolute constant $c>0$. More generally, if a bounded open set has convex or empty parallel sections of dimension $1\le m<d$ almost everywhere, we obtain $(c\sqrt{dm})^d$ indices. We use operator-valued Lieb--Thirring inequalities and monotonicity of normalized Riesz means to reduce the count to heat traces on random affine sections. Fix $1\le p<d$. In a uniformly random $p$-plane we take finitely many displacements whose conditional law in orthonormal coordinates of that plane is centered jointly Gaussian with covariance blocks $Q_{ij}I_p$, where $Q$ is a fixed positive semidefinite matrix and $I_p$ is the identity matrix. We prove that the equal-volume ball maximizes the mean overlap for all open sets of finite positive volume if and only if $\operatorname{rank}Q\le d$. Applying this to a Brownian bridge gives a limiting upper bound expressed by a one-dimensional Airy heat trace. Without operator-valued Lieb--Thirring inequalities we obtain the first $(1.423\sqrt d)^d$ eigenvalues in general, and the ranges $(cd)^d$ and $(c\sqrt{dm})^d$ stated above for convex sets and convex sections remain.\footnotemark[2]
+\end{abstract}
+\footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/LTHJV.NZZDV}{mathpreprints.org/LTHJV.NZZDV} and \href{https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/main/timestamps}{timestamp proofs}):
+\begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
+\item \textbf{2026-12-26, 10:35 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25653674}{doi:10.5281/zenodo.25653674} (latest \href{https://doi.org/10.5281/zenodo.25653673}{25653673}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/v1}{GitHub v1}
+\end{itemize}}
+\footnotetext[2]{Lean formalization forthcoming.}
+\setcounter{footnote}{2}
+
+\section{Introduction}
+
+Let $U$ be an open set of finite positive volume $|U|$ in $\mathbb R^d$, $d\ge2$.
+Write $\lambda_n(U)$ for the Dirichlet eigenvalues of $-\Delta$,
+ordered nondecreasingly with multiplicity, starting at $n=1$.
+The form domain is $H^1_0(U)$. Put
+$N_U(E)=\#\{n:\lambda_n(U)\le E\}$ for $E>0$, and let $\omega_d$
+be the volume of the unit ball. In 1954 P\'olya conjectured that
+$N_U(E)\le (2\pi)^{-d}\omega_d |U| E^{d/2}$ always holds. This is known for domains
+that tile space and for balls in every dimension (see \cite{FLPS}).
+
+\begin{theorem}\label{th:ranks}
+For every sufficiently large integer $d$, every such $U$ satisfies
+\[
+ \lambda_n(U)>4\pi^2\left(\frac{n}{\omega_d|U|}\right)^{2/d}
+       \qquad\big(1\le n\le (1.825\sqrt d)^d,\quad n\in\mathbb N\big).
+\]
+\end{theorem}
+
+There are no boundary regularity, convexity or connectedness assumptions.
+The dimension threshold is qualitative. The theorem concerns an initial
+segment in each sufficiently large dimension and leaves the question
+at unrestricted index open. Freitas \cite{Freitas} obtained an
+exponentially growing range using Faber--Krahn. Here the logarithm of
+the number of indices is $\frac12 d\log d+O(d)$.
+
+For bounded convex domains Theorem~\ref{th:convex} gives a longer
+range of $(cd)^d$ eigenvalues, with an absolute $c>0$. Its proof uses
+Neumann cuts in four directions of small total projected area, so that
+the leading count on the remaining coordinates involves a second-order
+Riesz mean. Section~\ref{sec:convex} can be read directly after the
+normalized heat comparison \eqref{eq:gamma}. In Theorem~\ref{th:parallel}
+we obtain a range of $(c\sqrt{dm})^d$ indices when almost all parallel
+sections in a fixed $m$-dimensional subspace are convex or empty.
+In particular the $(cd)^d$ range holds for convex hyperplane sections
+with no restriction on their variation. The proof retains a directional
+energy on short chords and compares heat traces at two positions.
+
+For arbitrary domains we give three versions of the estimate. Each constant $b$ below stands for
+the range $1\le n\le(b\sqrt d)^d$.
+\begin{itemize}
+\item The constant $1.825$ uses Peteranderl's sharp high-dimensional
+operator-valued Lieb--Thirring theorem \cite{Peteranderl}.
+\item Using instead the line bound of Read and Schulz \cite{RS}
+and the lifting theorem of Laptev and Weidl \cite{LW} gives $1.610$.
+\item Working directly with the order-two Riesz mean of the whole set
+gives $1.423$. This version requires no estimates for operator-valued
+potentials.
+\end{itemize}
+The first two arguments use random sections with codimension negligible
+compared to $d$. The normalized Riesz mean is compared to the normalized
+heat trace at a slightly shorter time than the main energy scale would
+suggest. We then sample the return path at a fixed number of intermediate
+times and compare with a ball. Theorem~\ref{th:rearrange} gives the exact
+range for this comparison. The distinction between a fixed number of
+observations and all times matters even for smooth convex sets.
+
+Write $R=(|U|/\omega_d)^{1/d}$ for the volume radius. Our estimate is
+uniform over $R\sqrt E\le d^{3/2}/a$ for each fixed $a>0$. The limiting
+upper bound for the ratio to the Weyl term is $CH(a)$, where $C$ is
+respectively $e$, $2e/\sqrt3$ or $e^2/2$ and $H$ is the bridge
+probability factor computed below.
+
+\section{From counts to heat traces on sections}\label{sec:lift}
+
+Use the notation
+\[
+ L_{\gamma,m}=\frac{\Gamma(1+\gamma)}
+    {(4\pi)^{m/2}\Gamma(1+\gamma+m/2)},\qquad
+ R_\gamma(S,z)=\sum_j(z-\lambda_j(S))_+^\gamma\quad(\gamma>0)
+\]
+in dimension $m$, with $u_+=\max(u,0)$. Let $A_S$ be the Dirichlet
+Laplacian on $S$. We first work on bounded open sets. Empty sets
+contribute zero to every trace. Write $\operatorname{Tr}$ for the
+operator trace and take $A_-=\max(-A,0)$ in the spectral calculus.
+In particular $L_{0,d}=(2\pi)^{-d}\omega_d$.
+
+\subsection{The order-one estimate}
+
+For $k\ge1$ let $A_k^{\rm LT}$ be an admissible factor in the following
+operator-valued Lieb--Thirring inequality on $\mathbb R^k$ with values
+in an arbitrary separable Hilbert space:
+\begin{equation}\label{eq:LT}
+ \operatorname{Tr}(-\Delta\otimes I-V)_-
+ \le A_k^{\rm LT} L_{1,k}\int_{\mathbb R^k}\operatorname{Tr}V(y)^{1+k/2}\,dy .
+\end{equation}
+Here $V$ is a bounded strongly measurable family of nonnegative
+compact operators with bounded support and finite right side. We use
+the following two choices.
+\begin{enumerate}
+\item For all sufficiently large $k$ one may take $A_k^{\rm LT}=1$
+by \cite[Theorem~1(ii)]{Peteranderl}.
+\item For every $k\ge1$ one may take $A_k^{\rm LT}=2/\sqrt3$ by
+\cite[(2.1)]{RS} and \cite[Theorem~3.1]{LW}.
+\end{enumerate}
+For the second assertion we recall the lifting step, since we need
+operator-valued potentials even in the final dimension. For $k=1$ the
+coefficient is $4/(3\sqrt3\pi)$ by \cite[(2.1)]{RS}. When $k>1$ put
+$y=(s,z)$ with $s$ scalar. Set
+$W(s)=(-\Delta_z\otimes I-V(s,\cdot))_-$ and replace
+$-\Delta_z\otimes I-V(s,\cdot)$ by $-W(s)$, lowering the form. The sharp operator-valued bound of
+\cite[Theorem~3.1]{LW} gives
+\[
+ \int_{\mathbb R}\operatorname{Tr}W(s)^{3/2}\,ds
+ \le L_{3/2,k-1}\int_{\mathbb R^k}\operatorname{Tr}V(y)^{1+k/2}\,dy.
+\]
+In particular $W(s)$ is compact for almost every $s$. Its strong
+measurability follows by the resolvent expansion at a sufficiently
+negative point and continuous functional calculus on a common
+lower-bounded spectral interval. Indeed multiplication by $V(s,\cdot)$
+on each fixed vector is measurable in $s$ by Fubini and separability.
+Apply the line estimate to $W(s)$, and use
+$L_{1,1}L_{3/2,k-1}=L_{1,k}$.
+
+Let $p+k=d$, $p,k\ge1$. For a $p$-dimensional vector subspace $P$
+and $y\in P^\perp$ put $S_y=\{x\in P:x+y\in U\}$. Set $q=1+k/2$.
+For $T>0$ the sectional inequality is
+\begin{equation}\label{eq:section}
+ R_1(U,T)\le A_k^{\rm LT} L_{1,k}\int_{P^\perp} R_q(S_y,T)\,dy.
+\end{equation}
+Indeed use $V(y)=(T-A_{S_y})_+$ on $L^2(P)$, extended by zero
+on the complement of the section. For every $u\in H^1_0(U)$,
+extended by zero, almost every slice belongs to $H^1_0(S_y)$
+by approximation with smooth compactly supported tests. Thus
+\[
+ \int_U(|\nabla u|^2-T|u|^2)
+ \ge \int_{P^\perp}\big(\|\nabla_y u(\cdot,y)\|_2^2-
+               \langle u(\cdot,y),V(y)u(\cdot,y)\rangle\big)\,dy .
+\]
+Use the variational principle followed by \eqref{eq:LT}. The potential
+has norm at most $T$ and uniformly bounded rank by enclosure of all
+sections in a fixed ball. For measurability enumerate rational boxes
+in $P$ and take the union of those among the first $j$ whose closures
+lie inside the section. Each test is open in $y$ by compactness.
+The resolvents $(1+A)^{-1}$ of these finitely valued approximations,
+extended by zero, converge strongly to the extended section resolvent
+by the variational projection theorem. Indeed the increasing form spaces
+contain every compactly supported smooth test eventually. Continuous
+functional calculus with value zero at the zero resolvent eigenvalue
+gives measurability of $V$. This argument applies in each fixed plane.
+
+\subsection{A comparison using normalized Riesz means}
+
+For a nonempty bounded open $S\subset\mathbb R^p$ put
+\[
+ M_q(S,z)=\frac{R_q(S,z)}{L_{q,p}|S|z^{q+p/2}},\qquad
+ Z_S(t)=\frac{(4\pi t)^{p/2}}{|S|}\operatorname{Tr} e^{-t A_S}.
+\]
+For $q\ge2$, $M_q(S,z)$ is nondecreasing in $z>0$. This is the monotonicity of Harrell and Hermi
+\cite[Theorem~2.1, (2.5)]{HH}. We derive it here from Yang's order-two inequality and the Riesz iteration formula. Write $X_{ij}=\int_S x u_i u_j$
+for real orthonormal Dirichlet eigenfunctions, $g_{ij}=\lambda_j-\lambda_i$.
+Then
+\[
+ \sum_j g_{ij}|X_{ij}|^2=p,\qquad
+ \sum_j g_{ij}^2 |X_{ij}|^2=4\lambda_i .
+\]
+Indeed $x u_i$ has zero Dirichlet data in the form sense and
+$(A_S-\lambda_i)(x u_i)=-2\nabla u_i$ weakly. Take its inner product
+with $xu_i$ and also its squared norm. Multiply the first identity
+by $(z-\lambda_i)_+^2$ and sum in $i$. Pairing the two orientations
+for $\lambda_i,\lambda_j<z$ replaces the summands by
+$(z-\lambda_i) g_{ij}^2 |X_{ij}|^2$ in their sum. For
+$\lambda_i<z\le\lambda_j$ use $z-\lambda_i\le g_{ij}$. This proves
+\[
+ p R_2(S,z)\le4\sum_i\lambda_i(z-\lambda_i)_+,\qquad
+ (p/2+2) R_2(S,z)\le z\,\partial_z R_2(S,z) .
+\]
+For $q>2$ integrate in energy against $(z-u)^{q-3}$ on $0<u<z$.
+The beta integral expresses $M_q(S,z)$ as an average of $M_2(S,vz)$
+with weight proportional to $v^{2+p/2}(1-v)^{q-3}$ on $(0,1)$.
+
+For any $t>0$ the Laplace transform gives the exact identity
+\[
+ Z_S(t)=\int_0^\infty M_q(S,z)
+      \frac{t^{q+p/2+1}z^{q+p/2}e^{-tz}}{\Gamma(q+p/2+1)}\,dz .
+\]
+This follows term by term by translating $z$ by each eigenvalue.
+Consequently, writing $G_b$ for a gamma variable of shape $b$ and
+rate one, we have
+\begin{equation}\label{eq:gamma}
+ M_q(S,T)\le\frac{Z_S(t)}{\mathbb P(G_{q+p/2+1}\ge tT)}
+ \qquad(q\ge2).
+\end{equation}
+
+\subsection{The three ways to estimate the count}
+
+Put $D=d/2$ and choose
+\[
+ t=(1-d^{-1/4})D/E .
+\]
+First take $2\le k<d$, $T=E(1+1/D)$. Since the count includes
+equality, each eigenvalue at most $E$ contributes at least $E/D$
+to $R_1(U,T)$. Combine this with \eqref{eq:section} and
+\eqref{eq:gamma}. Using $L_{1,k}L_{q,p}=L_{1,d}$ and $q+p/2=D+1$,
+we obtain
+\begin{equation}\label{eq:heat}
+ \frac{N_U(E)}{L_{0,d}|U|E^D}\le C_d
+ \frac{(4\pi t)^{p/2}}{|U|}\int_{P^\perp}\operatorname{Tr} e^{-t A_{S_y}}\,dy,
+ \qquad
+ C_d=\frac{A_k^{\rm LT}(1+1/D)^D}{\mathbb P(G_{D+2}\ge tT)} .
+\end{equation}
+The probability tends to one as $d\to\infty$ by Chebyshev's
+inequality, since the difference between the mean and $tT$ is
+asymptotic to $d^{3/4}/2$ while the variance is $D+2$.
+Thus with $k=\lfloor\sqrt d\rfloor$ and the first choice in
+\eqref{eq:LT}, $C_d\to e$. With $k=2$ and the second choice,
+$C_d\to 2e/\sqrt3$.
+
+A third estimate does not use \eqref{eq:LT}. Set $p=d$, $k=0$,
+$T=E(1+2/D)$ and use $N_U(E)\le(D/(2E))^2 R_2(U,T)$
+and \eqref{eq:gamma}. Then \eqref{eq:heat} holds with the single
+section $U$ and
+\[
+ C_d=\frac{D^2(1+2/D)^{D+2}}{2(D+1)(D+2)\mathbb P(G_{D+3}\ge tT)}
+    \longrightarrow e^2/2 .
+\]
+All three estimates have $p/d\to1$. The small shortening of the heat
+time in \eqref{eq:gamma} avoids a loss from pointwise comparison of
+a high power with an exponential.
+
+\section{Rearrangement at finitely many times}\label{sec:bridge}
+
+For an integer $r\ge1$ and a real symmetric positive semidefinite
+$r$ by $r$ matrix $Q$, let $J_{p,Q}(U)$ be the probability that
+$x+Z_j\in U$ for all $1\le j\le r$, where $x$ is uniform on $U$,
+$P$ is an independent rotation-invariant random $p$-plane, and
+conditionally on $P$ the displacements $Z_j$ are centered jointly
+Gaussian in $P$ with covariance $Q_{ij}I_p$ in orthonormal coordinates,
+independent of $x$. The plane measure is probability. Let $B_R$ be the
+equal-volume ball.
+
+\begin{theorem}\label{th:rearrange}
+For $1\le p<d$ the inequality $J_{p,Q}(U)\le J_{p,Q}(B_R)$ holds
+for every open $U\subset\mathbb R^d$ of finite positive measure if
+and only if $\operatorname{rank}Q\le d$. For $p=d$ the comparison
+always holds.
+\end{theorem}
+
+\begin{proof}
+If the rank is at most $d$, choose $a_j\in\mathbb R^d$ with
+$a_i\cdot a_j=Q_{ij}$. Use $P$ also to denote orthogonal projection.
+With $G$ an independent $d$ by $d$ matrix of independent standard real
+normal entries, the displacements have the law of $PGa_j$. The key
+identity is
+\[
+                       PG\ \overset{\rm law}= GP .
+\]
+Both laws are invariant under independent left and right orthogonal
+transformations. They have identical singular value distributions
+by transposition. To conclude, average any bounded continuous matrix
+test function over left and right Haar rotations. The average depends
+only on the singular values, by singular value decomposition.
+
+After this replacement, condition on $P$. The integral is over $x$
+and the independent columns of $G$, with factors $\mathbf1_U(x)$,
+$\mathbf1_U(x+GPa_j)$ and the Gaussian densities, divided by $|U|$.
+All arguments are scalar linear combinations of the integration vectors.
+By the rearrangement inequality of Brascamp, Lieb and Luttinger
+\cite[Theorem~3.4]{BLL}, each indicator can be replaced by that of
+$B_R$ to give an upper bound. The Gaussian densities are unchanged.
+Undo the conditioning and use the same matrix identity. For $p=d$
+use independent $d$-dimensional Gaussian columns directly, as many as
+the rank requires.
+
+Conversely, suppose $p<d$ and $h=\operatorname{rank}Q>d$. Among the
+displacements choose $h$ with nonsingular covariance. The others are
+fixed linear combinations of these almost surely. Consider first the
+covariance $sQ$ as $s\to\infty$. In plane coordinates the joint density
+of the selected displacements, multiplied by $s^{ph/2}$, is uniformly
+bounded above and tends on bounded sets to a positive constant.
+On the unit ball the selected displacements all have norm at most two
+when the event holds. Thus $s^{ph/2}J_{p,sQ}(B_1)$ stays bounded.
+
+Take an ellipsoid with $p$ long semiaxes $L\ge1$
+and $k=d-p$ short ones $b=L^{-p/k}$, so its volume is $|B_1|$.
+For graphs of linear maps $A:\mathbb R^p\to\mathbb R^k$ with
+$\|A\|<b/(4L)$, and offsets $y\in P^\perp$ with $|y|<b/4$, the
+section contains every $y+(u,Au)$ with $|u|<L/4$.
+The set of such planes has measure at least $c(b/L)^{pk}$ by the
+smooth positive density in the graph chart. Restrict the initial
+coordinate $u$ and the $h$ selected displacement coordinates
+in the graph to balls of radius $c_Q L$, where $c_Q>0$ is small
+enough that every translated graph coordinate, including the dependent
+ones, has norm below $L/4$. The graph Jacobian is at least one.
+For this ellipsoid the lower limit of the rescaled probability as
+$s\to\infty$ is therefore at least
+\[
+ c (b/L)^{pk} b^k L^{p(h+1)}=c L^{p(h-d)}
+\]
+with $c>0$ independent of $L$. Choose $L$ and then $s$ large.
+Rescale both domains by $s^{-1/2}$ to get a counterexample for $Q$.
+\end{proof}
+
+For $0<s_1<\cdots<s_r<1$ write $Q_{ij}=\min(s_i,s_j)-s_i s_j$.
+Split the heat kernel on the diagonal at these relative times.
+In the resulting integral bound each Dirichlet kernel from above
+by the free heat kernel in $P$ at the corresponding time increment.
+Dividing their product by the free diagonal $(4\pi t)^{-p/2}$ gives
+the joint density of $\sqrt{2t}$ times a standard Brownian bridge
+in $P$ at the chosen times, by conditioning independent Gaussian
+increments to sum to zero. The positions in that integral must
+remain in the section at the sampled times. Thus for each fixed
+$P$ the normalized heat trace integral in \eqref{eq:heat} is at most
+the conditional probability defining $J_{p,2tQ}(U)$. Average only
+this explicit probability over $P$. For $r\le d$ we obtain
+\begin{equation}\label{eq:bridge}
+ \frac{N_U(E)}{L_{0,d}|U|E^D}
+       \le C_d J_{p,2tQ}(U)\le C_d J_{p,2tQ}(B_R).
+\end{equation}
+
+These estimates extend to unbounded open sets of finite positive
+measure by exhaustion by bounded open subsets. The Dirichlet embedding
+is compact by local compactness and a uniform $L^2$ tail bound from
+H\"older and the whole-space Sobolev inequality at an exponent above
+two. Eigenvalues decrease to their limits by compact approximation.
+To keep the closed endpoint, pass to the limit in the bound on
+the shifted $R_1$ or $R_2$ \emph{before} using its lower bound by
+the count. On the right use monotone convergence in the sampled
+integral prior to dividing by volume, then rearrange.
+
+For $p<d$ it is essential that we keep only finitely many observations
+before letting $d$ grow. Even the comparison of averaged sectional
+heat traces at fixed dimension fails for large heat times. In the
+ellipsoid example the indicated sections contain intrinsic $p$-balls
+of radius $L/4$, since the graph map expands lengths. For $L>4$ their
+first eigenvalues are uniformly smaller than that of the unit
+$p$-ball. These affine sections have positive measure. For the unit
+$d$-ball the section traces are bounded by the trace of the unit
+$p$-ball on a bounded set of offsets. The first exponential thus gives
+the reversed strict inequality for sufficiently large heat times.
+
+\section{The limit of the sampled ball probabilities}
+
+Let $B=(B_s)_{0\le s\le1}$ be a standard real Brownian bridge, with
+covariance $\min(s,u)-su$. For $a>0$ define
+\[
+ H(a)=\mathbb E\exp\left(-\max_{0\le s\le1}
+             \left\{aB_s+\frac{a^2}{2}s(1-s)\right\}\right).
+\]
+We show that the preceding comparison with finitely many observations
+on the ball gives
+\[
+ \limsup_{d\to\infty}\ 
+ \sup_{R\sqrt E\le d^{3/2}/a}
+ \frac{N_U(E)}{L_{0,d}|U|E^{d/2}}
+ \le C H(a)
+\]
+for each of the three prefactors $C$. The supremum includes all open
+sets of finite positive volume in dimension $d$ subject to the indicated
+condition on the volume radius $R$ and energy $E$.
+
+Fix a finite set $F$ of times in $(0,1)$. In the ball comparison take
+a fixed $p$-plane $P$ by rotational invariance. Write $B_P$ for the
+standard bridge in $P$ with independent coordinates in an orthonormal
+basis, and $X$ for an independent uniform point of the ball of radius
+$R$. We need the probability that
+\[
+ |X+\sqrt{2t}\,B_P(s)|<R\qquad(s\in F),
+ \qquad t=(1-d^{-1/4})\frac{d}{2E},\quad p/d\longrightarrow1.
+\]
+At fixed $E$ this probability is nondecreasing in $R$. After dividing
+by $R$, the starting point is uniform in the unit ball and each
+displacement decreases along a segment as $R$ increases. Thus take
+$R\sqrt E=d^{3/2}/a$.
+
+Write $X=R e^{-V/d}\theta$, with $V$ a mean-one exponential variable
+and $\theta$ uniform on the unit sphere, mutually independent and
+independent of $B_P$. Put $\delta_d=1-d^{-1/4}$. Then
+\begin{align*}
+ \frac{d}{2R^2}\left(|X+\sqrt{2t}\,B_P(s)|^2-R^2\right)
+  ={}&\frac d2(e^{-2V/d}-1)
+   +a\sqrt{\delta_d}\,e^{-V/d}\theta\cdot B_P(s)\\
+   &+\frac{a^2\delta_d}{2d}|B_P(s)|^2 .
+\end{align*}
+On the fixed list of times, the last term converges in probability
+to $a^2s(1-s)/2$ by the law of large numbers. Conditional on $\theta$,
+the scalar projection $\theta\cdot B_P$ has the law of a standard
+real bridge times the length of the projection of $\theta$ onto $P$.
+This length tends to one in probability since the expected square of
+the complementary length is $(d-p)/d$. The vector on the left thus
+converges in distribution to
+\[
+ \left(-V+a B_s+\frac{a^2}{2}s(1-s)\right)_{s\in F},
+\]
+where $B$ and $V$ are independent. The boundary of the negative
+orthant has probability zero for this law, by the density of $V$.
+The limiting probability is therefore
+\[
+ \mathbb E\exp\left(-\max_{s\in F\cup\{0,1\}}
+               \left\{a B_s+\frac{a^2}{2}s(1-s)\right\}\right).
+\]
+Here the endpoints implement the restriction $V\ge0$. Taking nested
+dyadic grids, each fixed during the limit in $d$, and then refining them
+gives $H(a)$ by continuity and bounded convergence. This proves the
+claimed upper bound. In particular each use of the finite observation
+comparison involves at most $d$ interior times for all sufficiently
+large $d$.
+
+\section{An Airy trace and the range of ranks}
+
+\begin{lemma}
+Let $b_j$, in increasing order, be the positive zeros of
+$x\mapsto\operatorname{Ai}(-x)$, where $\operatorname{Ai}$ is the Airy function. Then
+\[
+ H(a)=\sqrt{2\pi}\,a e^{-a^2/24}
+       \sum_{j=1}^\infty\exp\left(-(a^2/2)^{1/3}b_j\right).
+\]
+\end{lemma}
+
+\begin{proof}
+The variable $Y=\int_0^1 B_s\,ds$ is centered Gaussian, with
+$\mathbb E Y^2=1/12$ and $\mathbb E B_sY=s(1-s)/2$. Tilting by
+$\exp(aY-a^2/24)$ adds $as(1-s)/2$ to the mean of the bridge and
+preserves its covariance, by the joint Gaussian moment generating
+function on every finite list of times. Hence, writing
+$M=\max_{0\le s\le1}B_s$, we obtain
+\begin{align*}
+ H(a)&= e^{-a^2/24}\mathbb E e^{aY-aM}\\
+     &= a e^{-a^2/24}\int_0^\infty
+       \mathbb E\left[\mathbf 1_{\{M<x\}}
+       \exp\left(-a\int_0^1(x-B_s)\,ds\right)\right]dx .
+\end{align*}
+The process $x-B_s$ is a bridge from $x$ to $x$. By the Dirichlet
+Feynman--Kac formula the expectation in the integral is $\sqrt{2\pi}$
+times the diagonal heat kernel at time one for
+\[
+ \mathcal A_a=-\tfrac12\,\frac{d^2}{dx^2}+ax\qquad(0<x<\infty),
+ \qquad u(0)=0.
+\]
+The factor is the reciprocal free diagonal. One may first impose a
+second Dirichlet endpoint at $L$ and then let $L$ increase to infinity.
+The bridge integrals converge by monotone convergence. On the spectral
+side each interval eigenvalue decreases to the corresponding half-line
+eigenvalue by compact approximation, so the traces converge as well.
+The half-line operator has compact resolvent by confinement and local
+compactness. At energy $\lambda$ the square-integrable solution at
+infinity is proportional to
+$\operatorname{Ai}((2a)^{1/3}(x-\lambda/a))$.
+The zero boundary condition yields $\lambda=(a^2/2)^{1/3}b_j$,
+which gives the formula.
+\end{proof}
+
+For each $C>1$ there is a unique $a_*>0$ with $CH(a_*)=1$.
+Indeed $H(a)=e^{-a^2/24}\mathbb E e^{-a(M-Y)}$ is continuous and
+strictly decreasing from one to zero since $M\ge Y$. For each of
+the three prefactors $C$ of Section~\ref{sec:lift}, the resulting
+rank bound holds with every constant $0<b<e/a_*$. To see this, choose
+$a>a_*$ with $b<e/a$. At the Weyl prediction
+$E_n=4\pi^2(n/(\omega_d|U|))^{2/d}$ one has
+\[
+ \frac{R\sqrt{E_n}}{d^{3/2}}
+ =\frac{2\Gamma(1+d/2)^{2/d}}{d}\frac{n^{1/d}}{\sqrt d}.
+\]
+The first factor on the right tends to $1/e$ by Stirling's formula.
+Thus for every $1\le n\le (b\sqrt d)^d$ and all sufficiently large $d$
+we have $R\sqrt{E_n}\le d^{3/2}/a$. The strict inequality $CH(a)<1$
+gives $N_U(E_n)<n$, and hence $\lambda_n(U)>E_n$.
+
+We give rational bounds for the three choices of $C$. The last column
+satisfies $b<e/a$ in every row.
+\[
+\begin{array}{c|c|c|c|c}
+ C&a&H(a)\ \text{at most}&CH(a)\ \text{at most}&b\\ \hline
+ e&1.4894&0.367859&0.99995&1.825\\
+ 2e/\sqrt3&1.6882&0.318562&0.99991&1.610\\
+ e^2/2&1.9100&0.270516&0.99944&1.423
+\end{array}
+\]
+For $u_j=(3\pi/2)(j-1/4)$ the enveloping property of the Airy
+expansion \cite[Theorem~1.2 and (1.5)]{Nemes}, with $\alpha=0$ and
+$N=3$, gives
+\[
+ b_j\ge u_j^{2/3}\left(1+\frac{5}{48u_j^2}-\frac{5}{36u_j^4}\right).
+\]
+As noted in \cite[p.~3]{Nemes}, the case used here was already
+treated by Pittaluga and Sacripante.
+The first omitted term inside the parentheses is positive. The right
+side is increasing in $u_j>3$, and the parentheses exceed one.
+
+Here are details for reproducing the bounds with integers and rationals.
+For $1\le j\le12$ put
+\begin{align*}
+ u_j^-&=\tfrac32(3.14159)(j-1/4),\qquad
+ x_j=10^{-6}\left\lfloor10^6\big(a^2(u_j^-)^2/2\big)^{1/3}\right\rfloor,\\
+ v_j&=x_j\left(1+\frac5{48(u_j^-)^2}-\frac5{36(u_j^-)^4}\right),\\
+ Q(x)&=10^{-12}\left\lceil
+               10^{12}\left(\sum_{r=0}^{40}x^r/r!\right)^{-1}
+                  \right\rceil .
+\end{align*}
+Cubing consecutive candidates verifies each floor. We have
+$v_j\le (a^2/2)^{1/3}b_j$ and $e^{-x}\le Q(x)$ for $x\ge0$.
+The first twelve upper bounds in the three rows sum to
+\[
+ \sum_{j=1}^{12} Q(v_j)=
+ \begin{cases}
+ 0.108072993467 & (a=1.4894),\\
+ 0.084771370130 & (a=1.6882),\\
+ 0.065778085615 & (a=1.9100).
+ \end{cases}
+\]
+For the remaining sum discard the positive correction in the Airy
+bound and compare the decreasing summand to its integral. With
+$u=12-1/4$ this gives the upper bound
+\[
+ \int_u^\infty e^{-x_{12}(s/u)^{2/3}}\,ds
+ \le Q(x_{12})\frac{3u}{2x_{12}}\left(1+\frac1{2x_{12}}\right),
+\]
+by substituting $y=x_{12}((s/u)^{2/3}-1)$ and using
+$\sqrt{1+y/x_{12}}\le1+y/(2x_{12})$.
+For a check, the terminal entries are given below. The last column
+rounds the upper bound for the tail upward to twelve decimal places.
+\[
+\begin{array}{c|r|r|r|r}
+a & x_{12}& Q(x_{12})&Q(a^2/24)&\text{tail bound}\\ \hline
+1.4894 & 15.037765 & 0.000000294566 & 0.911713318872 & 0.000000356726\\
+1.6882 & 16.347763 & 0.000000079480 & 0.888029068555 & 0.000000088311\\
+1.9100 & 17.749985 & 0.000000019557 & 0.858984701631 & 0.000000019967
+\end{array}
+\]
+Here $Q(x_{12})$ is used in the tail and $Q(v_{12})$ in the finite sum.
+Multiply the combined bounds by $2.50664\,a Q(a^2/24)$.
+Using $3.14159<\pi<3.14160$, $2.71828<e<2.71829$ and
+$\sqrt3>1.73205$ gives the displayed table.
+
+This proves Theorem~\ref{th:ranks} and the two other rank bounds.
+
+\section{A longer range for convex domains}\label{sec:convex}
+
+\begin{theorem}\label{th:convex}
+There are absolute constants $C,c>0$ such that, for all sufficiently
+large $d$, every bounded open convex set $U\subset\mathbb R^d$ with
+volume $V>0$ and surface area $S$ satisfies, for every $E>0$,
+\[
+ \frac{S}{V\sqrt E}\ge\frac C d
+ \quad\Longrightarrow\quad N_U(E)<L_{0,d}VE^{d/2},
+\]
+where $L_{0,d}=(2\pi)^{-d}\omega_d$. In particular,
+\[
+ \lambda_n(U)>4\pi^2\left(\frac{n}{\omega_d V}\right)^{2/d}
+ \qquad\big(1\le n\le(cd)^d,\quad n\in\mathbb N\big).
+\]
+\end{theorem}
+
+The idea is to cut in four directions in which the total projected
+area is small. Counting on four-dimensional cubes leads to an
+order-two Riesz mean on the remaining coordinates. A boundary term in
+the heat trace estimate for this mean pays for the enlargement of the
+domain and the error in the cube count.
+
+\begin{proof}
+Scale to $E=1$ and put $s=S/V$ in the scaled domain and $F=\sqrt d\,s$. In this section
+take $t=d/4$. For a bounded open set $G$ in dimension $p=d$ or $d-4$
+and $T=1$ or $1+4/d$, \eqref{eq:gamma} gives
+\[
+ R_2(G,T)\le (1+O(e^{-c_0d}))\,L_{2,p}\,T^{2+p/2}|G|Z_G(t)
+\]
+with absolute $c_0>0$. Indeed, by the negative exponential moment the
+lower tail probability is at most $\exp(d/4+1)2^{-(3+p/2)}$.
+For convex $G$ we also have
+\begin{equation}\label{eq:wallheat}
+ |G| Z_G(t)\le |G|-
+     \int_G \exp\left(-\operatorname{dist}(x,\partial G)^2/t\right)\,dx .
+\end{equation}
+At a closest boundary point a supporting plane is tangent to the
+interior ball centered at $x$. The Dirichlet heat kernel is dominated
+by that of the corresponding half-space, which gives
+\eqref{eq:wallheat} by reflection.
+
+\smallskip
+\noindent\emph{Large surface area.}
+If $F\ge8$, apply the preceding estimates to $G=U$ and use
+$N_U(1)\le(d/4)^2R_2(U,1+4/d)$. The resulting coefficient of
+$Z_U(t)$ in the bound for $N_U(1)/(L_{0,d}V)$ tends to $e^2/2<4$.
+The fraction of $U$ at distance greater than $h$ from its boundary
+is at most $e^{-sh}$. Indeed the $d$th root of the inner parallel
+volume is concave in $h$ up to the inradius by Brunn--Minkowski.
+Its logarithmic derivative at zero is $-s/d$, by coarea and continuity
+of surface area under Hausdorff convergence of convex bodies. Taking
+the tangent at zero gives the claim. The mean squared distance is
+therefore at most $2/s^2$. By \eqref{eq:wallheat} and $1-e^{-u}\le u$,
+\[
+ Z_U(t)\le\frac{8}{F^2}.
+\]
+This proves the desired strict bound in this case.
+
+\smallskip
+\noindent\emph{Two convex volume estimates.}
+Suppose $F\le8$. Choose an orthonormal four-frame
+$e_1,\ldots,e_4$ with
+\[
+ M:=\sum_{i=1}^4\int_{\partial U}|\nu\cdot e_i|\,dS
+        \le\frac{4S}{\sqrt d},
+\]
+where $\nu$ is the outward normal, defined almost everywhere.
+This follows by averaging over rotations and Cauchy--Schwarz.
+Let $Q=\sum_{i=1}^4[-e_i,e_i]$ be the centered cube in the span of
+the frame, $P$ its orthogonal complement, and $K=\overline U$.
+The right derivative of $|K+\delta Q|$ at zero is $M$.
+In fact adding a segment $[-\delta e_i,\delta e_i]$ increases volume
+by $2\delta$ times the volume of the projection perpendicular to
+$e_i$, by integration along lines. Add the four segments successively
+and use continuity of projection volumes and Cauchy's projection
+formula. By concavity of the volume root,
+\[
+ |K+LQ|/V\le(1+LM/(dV))^d\le \exp(4Ls/\sqrt d).
+\]
+Take $L=d/1024$ and $W=K+LQ$. Thus
+\begin{equation}\label{eq:outerfour}
+ |W|/V\le e^{F/256}\le 1+F/240.
+\end{equation}
+
+Let $B$ denote the closed unit ball here and set
+\[
+ h=\sqrt d/2,\qquad K_h=\{x:x+h(B\cap P)\subset W\}.
+\]
+This is the part of $W$ of depth at least $h$ measured only in $P$.
+Since $B\subset (B\cap P)+Q$, we have $K_h+hB\subset K+(L+h)Q$.
+Consequently for $0<\delta<1$,
+\[
+ (1-\delta)\left(K+\frac{\delta h}{1-\delta}B\right)+\delta K_h
+       \subset K+\delta(L+h)Q.
+\]
+When $K_h$ has positive volume, apply Brunn--Minkowski on the left
+and compare the right derivatives of the volume roots at zero.
+The first variation of $|K+rB|$ at zero is $S$ by the Steiner
+formula. We obtain
+\[
+ -V^{1/d}+\frac{hS}{dV^{1-1/d}}+|K_h|^{1/d}
+       \le\frac{(L+h)M}{dV^{1-1/d}}.
+\]
+It follows, also when $K_h$ has zero volume, that
+\begin{equation}\label{eq:innerfour}
+ |K_h|/V\le
+ \exp\left(\left(\frac{4(L+h)}{\sqrt d}-h\right)s\right)
+ \le e^{-F/3}
+\end{equation}
+for all sufficiently large $d$.
+
+\smallskip
+\noindent\emph{The cube count.}
+Tile the span of the frame up to null faces by open cubes $C_j$
+of side $L$ parallel to the frame axes. For each cube for which
+$U\cap(C_j+P)$ is nonempty, let $G_j$ be the orthogonal projection
+of this intersection onto $P$. These are convex open sets. Up to null
+sets,
+\[
+ U\subset W_*:=\bigcup_j(C_j+G_j)\subset W .
+\]
+The second inclusion follows since each product point differs from
+some point of $U$ by a vector in $LQ$.
+
+Give the cube Neumann conditions and $G_j$ Dirichlet conditions.
+Zero extension from $U$ and restriction to the products preserve
+both the squared norm and the total Dirichlet integral, after summing
+over $j$. The functions so obtained belong to the indicated product
+form domains, first for compactly supported smooth tests by slicing,
+and then for $H^1_0(U)$ by closure. Thus the sum of the product
+counts bounds $N_U(1)$ from above. For each Dirichlet eigenvalue
+$\lambda\le1$ of $G_j$ the cube contribution is the number of
+nonnegative integer vectors of length at most
+$L\sqrt{1-\lambda}/\pi$. Group them by the number $i$ of positive
+coordinates. Below each such vector in these coordinates the box
+$\prod_{\ell=1}^i(n_\ell-1,n_\ell]$ lies inside the corresponding
+positive orthant of the ball. Hence, with $R_0(G,1)=N_G(1)$ and
+$L_{0,0}=1$,
+\begin{equation}\label{eq:fourcount}
+ N_U(1)\le\sum_j\sum_{i=0}^4\binom4i L^i L_{0,i}R_{i/2}(G_j,1).
+\end{equation}
+
+For $0\le i\le3$ we use $R_{i/2}(G_j,1)\le C_1 L_{i/2,p}|G_j|$,
+where $p=d-4$ and $C_1$ is absolute. For $i=2,3$ this is the
+Berezin inequality by Fourier Jensen and Bessel. For
+$\sigma=0,1/2$, with $0^0=1$ in the scalar factor, use
+\[
+ R_\sigma(G,1)\le \sigma^\sigma(p/2)^{1-\sigma}
+       R_1(G,1+(1-\sigma)/(p/2)).
+\]
+This follows from the scalar tangent for $\sigma=1/2$ and the
+shifted first moment for the closed count. The order-one Berezin
+bound and Stirling's formula give the claim. Now
+$L_{0,i} L_{i/2,p}=L_{0,i+p}$ and
+$L_{0,i+p}/L_{0,d}=O(d^{(4-i)/2})$. Since
+$\sum_j L^4|G_j|=|W_*|\le2V$, these four terms in
+\eqref{eq:fourcount}, divided by $L_{0,d}V$, together contribute
+$O(\sqrt d/L)=O(d^{-1/2})$.
+
+For $i=4$ use the heat bound at $T=1$. By \eqref{eq:wallheat},
+since $e^{-h^2/t}=e^{-1}>1/4$,
+\[
+ \sum_j L^4 |G_j| Z_{G_j}(t)
+       \le \tfrac34 |W_*|+\tfrac14 |K_h|.
+\]
+Indeed each product point with depth at least $h$ in its $G_j$
+coordinate belongs to $K_h$ by closedness of $W$.
+Since $L_{0,4} L_{2,d-4}=L_{0,d}$,
+the contribution of $i=4$ to the normalized count is at most
+\[
+ (1+O(e^{-c_0d}))\left[\tfrac34(1+F/240)+\tfrac14 e^{-F/3}\right]
+ \le 1-F/50+O(e^{-c_0d})
+\]
+by \eqref{eq:outerfour}, \eqref{eq:innerfour} and
+$1-e^{-F/3}\ge F/9$ for $0\le F\le8$.
+We have proved
+\[
+ \frac{N_U(1)}{L_{0,d}V}\le1-\frac{F}{50}+\frac{C_2}{\sqrt d}
+\]
+with an absolute $C_2$ in the case $F\le8$. Taking $C>50C_2$
+proves strictness for $s\ge C/d$.
+
+Finally, $s\ge d/R$ by isoperimetry. Thus $R\sqrt E\le d^2/C$
+suffices. At the Weyl prediction $E_n=4\pi^2(n/(\omega_d V))^{2/d}$ we have
+$R\sqrt{E_n}=2\Gamma(1+d/2)^{2/d}n^{1/d}$, so any fixed
+$0<c<e/C$ gives the assertion for all $1\le n\le(cd)^d$ by
+Stirling's formula.
+\end{proof}
+
+\section{A bound for sets with convex parallel sections}\label{sec:parallel}
+
+\begin{theorem}\label{th:parallel}
+There is an absolute constant $c>0$ with the following property.
+Let $d$ be sufficiently large and $1\le m<d$. Suppose
+$U\subset\mathbb R^{d-m}\times\mathbb R^m$ is bounded and open,
+$V=|U|>0$, and almost every section $U_y=\{x:(y,x)\in U\}$ is
+convex or empty. Then
+\[
+ \lambda_n(U)>4\pi^2\left(\frac{n}{\omega_d V}\right)^{2/d}
+ \qquad\big(1\le n\le(c\sqrt{dm})^d,\quad n\in\mathbb N\big).
+\]
+\end{theorem}
+
+No continuity of the sections is required. The difficulty with
+applying the four cuts to all sections at once is that the added
+volume may be arbitrarily large in a thin section, even on average
+over orientations. We retain a penalty from differentiation along
+short chords in such sections. This changes the diffusion in the
+projected domain. We first show how to keep the sharp normalization
+in spite of this change. We then use a heat trace estimate with two
+retained positions to control the lattice error by total volume.
+
+\subsection{Compensating for one direction in the trace inequality}
+
+We scale the energy to one. For the next lemma put
+\[
+ p=d-4,\quad b=2+p/2=d/2,\quad h=d^{-1/4},\quad a=d^{-3/4},
+ \quad t=b(1-h/2).
+\]
+Use $R_q(H,T)$ for the spectral sum of a self-adjoint operator $H$ with
+discrete spectrum bounded below, using the closed count for $q=0$.
+
+\begin{lemma}\label{lem:moving}
+On a bounded open set $G\subset\mathbb R^r_y\times\mathbb R^l_x$,
+$r+l=p$, $r,l\ge1$, let $H$ be the Dirichlet operator with form
+\[
+ \int_G\left(|\nabla_y u|^2+\nabla_x u\cdot A(y)\nabla_x u+W|u|^2\right),
+ \qquad A(y)=I-\tfrac12 w(y)e(y)e(y)^{\mathsf T} ,
+\]
+on $H^1_0(G)$ with finite potential energy. Here $w$ is the
+indicator of a measurable set, $e$ is a measurable unit vector in
+$\mathbb R^l$ and $W$ is nonnegative, measurable and locally bounded.
+For $1\le T\le1+1/d$ and $d$ sufficiently large,
+\[
+ R_2(H,T)\le(1+O(d^{-1}))L_{2,p}T^b
+         (4\pi t)^{p/2}\operatorname{Tr}e^{-t(H-w/d)}
+\]
+with an absolute error constant.
+\end{lemma}
+
+\begin{proof}
+Let $T\le z\le T+h$, $s=a(z-T)$ and $H_s=H-sw$.
+Use its normalized eigenfunctions $u_i$ and eigenvalues $\lambda_i$,
+and put $m_i=\int_G w|u_i|^2$, $r_i=(z-\lambda_i)_+$.
+For the coordinate commutators of Section~\ref{sec:lift} the two
+sums are now $p-m_i/2$ and at most $4(\lambda_i+s m_i)$.
+Indeed every column of $\mathcal A=I_r\oplus A(y)$ is divergence
+free in the sense of distributions. The weak commutator with the
+coordinate vector is $-2\mathcal A\nabla$, and multiplication by a
+coordinate preserves the form domain. This gives the operator domain
+identity on $u_i$. Integrating by parts gives the first sum, and
+$\mathcal A^2\le\mathcal A$ gives the second. Pairing as before yields
+\[
+ (p+4)\sum_i r_i^2\le4z\sum_i r_i+4s\sum_i m_i r_i
+                         +\tfrac12\sum_i m_i r_i^2 .
+\]
+Along this path $R(z)=R_2(H_s,z)$ is locally Lipschitz by the
+min--max principle and $R'(z)=2\sum_i r_i(1+a m_i)$ almost everywhere.
+Indeed $R(z)$ is the supremum of
+$2\operatorname{Tr}((z-H_s)\rho)-\operatorname{Tr}\rho^2$
+over nonnegative finite-rank operators with range in the common
+operator domain of $H$ and $H_s$,
+by completing the square on the positive part. The maximizer
+$\rho=(z-H_s)_+$ yields the derivative at every differentiability point.
+It follows that
+\[
+ z R'-bR\ge 2aT\sum_i m_i r_i-\tfrac14\sum_i m_i r_i^2
+ \ge -\tfrac14\sum_{r_i>4a}r_i^2\ge -R_2(H_s,z-2a).
+\]
+At this point hold $s$ fixed. The operator $H_s+s$ has nonnegative
+potential and matrix trace at least $p-1$. The same commutator proof,
+now with this trace lower bound, gives monotonicity of
+$R_2(H_s+s,u)/u^{b-1/2}$. Consequently
+\[
+ R_2(H_s,z-2a)\le (1-2a/(z+s))^{b-1/2}R(z)\le d^{-3} R(z)
+\]
+for all sufficiently large $d$. Integration and $s\le ah=1/d$ give
+\[
+ z^{-b}R_2(H-w/d,z)\ge (1-O(d^{-3})) T^{-b}R_2(H,T)
+       \qquad(T\le z\le T+h).
+\]
+The gamma density of shape $b+1$ and rate $t$ gives this interval
+mass $1-O(e^{-c\sqrt d})$, since its mean is $1+h/2+O(h^2)$.
+This follows by the exponential moment $(1-u)^{-b-1}$ of the
+rate-one variable for $u<1$, using $u=\pm h/8$.
+Integrate the last inequality as in \eqref{eq:gamma}, discarding
+all contributions outside this interval. The Laplace integral of the
+unscaled Riesz sum now starts at $-1/d$ to include negative eigenvalues.
+Explicitly, for $\widetilde H=H-w/d$,
+\[
+ \frac{t^{b+1}}{\Gamma(b+1)}
+ \int_{-1/d}^{\infty}R_2(\widetilde H,z)e^{-tz}\,dz
+ = L_{2,p}(4\pi t)^{p/2}\operatorname{Tr} e^{-t\widetilde H}.
+\]
+\end{proof}
+
+\subsection{Two positions in a cyclic heat trace}
+
+\begin{lemma}\label{lem:cyclic}
+Let $d$ be a positive integer, independent of $p$ in this lemma. In our application $d=p+4$.
+Let $G\subset\mathbb R^r_y\times\mathbb R^l_x$ be bounded and open,
+$p=r+l$, $r,l\ge1$, and $d/4\le t\le d/2$.
+Let $H\subset\mathbb R^r$ be a measurable set of good heights with complement $H^c$ and put
+$D=G\cap(H\times\mathbb R^l)$.
+Suppose $A(y)$ is a measurable real symmetric $l$ by $l$ matrix with
+\[
+ \tfrac12 I\le A(y)\le I,\qquad
+ \operatorname{tr}(I-A(y))\le\tfrac12,\qquad A(y)=I\quad(y\in H).
+\]
+Let $W(y,x)$ be measurable and locally bounded on $G$, with
+$W(y,x)\ge-d^{-1}\mathbf1_{H^c}(y)$. Denote by $L_G$ the Dirichlet
+operator of the form
+\[
+ \int_G\big(|\nabla_y u|^2+\nabla_x u\cdot A(y)\nabla_x u+W|u|^2\big)
+\]
+on $H^1_0(G)$ with finite potential energy. For almost every $y$
+let $B_y$ be the
+Dirichlet operator of the transverse part, including $W(y,\cdot)$,
+on $G_y=\{x:(y,x)\in G\}$. Set
+\[
+ Z=(4\pi t)^{p/2}\operatorname{Tr}e^{-tL_G},\qquad
+ f(y)=(4\pi t)^{l/2}\operatorname{Tr}e^{-tB_y},\qquad
+ K_t^q(v)=(\pi t)^{-q/2}e^{-|v|^2/t}.
+\]
+Put $f(y)=0$ on the exceptional null set and on empty sections. Then
+\begin{equation}\label{eq:opposite}
+ \begin{aligned}
+ Z&\le \int_{\mathbb R^r} f(y)\,dy,\\
+ 5Z&\le \int_D\int_D K_t^p(z-z')\,dz\,dz'
+       +4\int_{\mathbb R^r} f(y)\,dy+4(e-1)\int_{H^c} f(y)\,dy .
+ \end{aligned}
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Extend each transverse semigroup by zero off its section and
+write $T_h$ for the direct integral of $e^{-hB_y}$ on the whole
+product space. For measurability one may use Galerkin approximation
+with a countable collection of smooth tests supported on rational
+boxes, retaining only boxes compactly contained in the section.
+The matrices are measurable by integration and the tests can be
+chosen to have form-dense span on each section. Indeed, for the
+nonnegative shifted potential $W+1/d$, first approximate a real
+form vector $u$ in $H^1_0$ by compact smooth functions, passing to
+an almost everywhere convergent subsequence. Clip the approximants
+between $-|u|$ and $|u|$. They converge also in the weighted norm
+by domination, and still in $H^1$ by continuity of maximum and
+minimum there. The clipped functions have compact support, where
+smooth approximation uses local boundedness. A partition of unity
+then gives the asserted density. This yields strong measurability
+by resolvent approximation and continuous functional calculus.
+
+For even $N\ge2$ let $h=t/N$ and
+$C_h=e^{h\Delta_y/2}T_h e^{h\Delta_y/2}$, with free axial heat
+operators. We claim
+\[
+ \operatorname{Tr}e^{-tL_G}
+ \le\liminf_{N\to\infty,\ N\ {\rm even}}\operatorname{Tr} C_{t/N}^N .
+\]
+For this step one may add $1/d$ to both $L_G$ and $B_y$, since
+both traces then acquire the same factor $e^{-t/d}$.
+In this shifted notation let $u$ be a normalized eigenfunction
+of $L_G$ of eigenvalue $\lambda$, extended by zero. Then
+\[
+ \frac{\langle u,(I-C_h)u\rangle}{h}
+ =\frac{\langle u,(I-e^{h\Delta_y})u\rangle}{h}
+  +\frac{\|(I-T_h)^{1/2}e^{h\Delta_y/2}u\|^2}{h}
+ \longrightarrow\lambda .
+\]
+Indeed $\|(e^{h\Delta_y/2}-I)u\|=o(\sqrt h)$ by spectral dominated
+convergence on the axial form domain. Since $0\le T_h\le I$ we
+may replace $e^{h\Delta_y/2}u$ by $u$ in the second scaled norm.
+Almost every slice of $u$ is in the transverse form domain by
+compact approximation and Fubini. The two terms now converge to
+the axial and transverse energies by the spectral theorem.
+Apply Jensen's inequality
+$\langle u,C_h^Nu\rangle\ge\langle u,C_hu\rangle^N$ and sum over
+any finite list of eigenfunctions, then exhaust the spectrum.
+This proves the claim. We return to the original potentials.
+
+Write $k_h^q(v)=(4\pi h)^{-q/2}e^{-|v|^2/(4h)}$.
+In the cyclic integral for $(4\pi t)^{p/2}\operatorname{Tr}C_h^N$
+the axial measure and transverse factor are
+\[
+ (4\pi t)^{r/2}\prod_{i=1}^N k_h^r(y_i-y_{i+1})\,dy_i,\qquad
+ S=(4\pi t)^{l/2}\operatorname{Tr}\prod_{i=1}^N e^{-hB_{y_i}},
+\]
+with indices modulo $N$. To justify this, $T_{h/2}e^{h\Delta_y/2}$
+is Hilbert--Schmidt by the free kernel bound on each section and
+boundedness of $G$. The product with its adjoint has operator kernel
+$k_h^r(y-y')e^{-h B_y/2}e^{-h B_{y'}/2}$, and the trace of its
+$N$th power equals that for $C_h$. Composition and cyclicity give
+the formula. The free bound used here is the constant-matrix heat
+kernel multiplied by $e^{h/d}$ at time $h$, by Dirichlet domination
+and the lower bound on $W$.
+
+For fixed axial positions put $f_i=f(y_i)$, let a bar denote
+the average over $i$, and write $\theta=\overline{\mathbf1_{H^c}(y_i)}$.
+Positivity of the heat kernels and the Schatten H\"older inequality
+give $0\le S\le(\prod_i f_i)^{1/N}$. Thus $S\le\overline f$ and,
+multiplying the entries at bad heights by $e$ before applying the
+arithmetic--geometric mean inequality, we get
+\[
+ (1+\theta)S\le e^\theta S\le
+ \overline f+(e-1)\overline{f_i\mathbf1_{H^c}(y_i)} .
+\]
+
+For each opposite pair $i,i+N/2$ retain only these two transverse
+section restrictions in the cyclic integral. Bound each step by its
+free Gaussian times $\exp((h/d)\mathbf1_{H^c}(y_i))$ for step $i$.
+On each half the Gaussian convolution has time $t/2$ and diffusion
+matrix $A_\pm$ equal to the average of the step matrices on that
+half. Since $A_\pm^{-1}\ge I$, its kernel is at most the scalar
+free kernel times $(\det A_\pm)^{-1/2}$. For the two bad fractions
+$\theta_\pm$ we have
+\[
+ -\tfrac12\log\det A_\pm\le\operatorname{tr}(I-A_\pm)
+       \le\tfrac12\theta_\pm ,
+\]
+by $-\log u\le2(1-u)$ on $[1/2,1]$. Since
+$\theta_++\theta_-=2\theta$, the combined cost including the
+potential is at most $e^{\theta+t\theta/d}\le e^{2\theta}$.
+The normalized product of the two scalar half-time kernels is
+$K_t^l$. Hence
+\[
+ M_i:=\int_{G_{y_i}}\int_{G_{y_{i+N/2}}}
+             K_t^l(x-x')\,dx\,dx'\ \ge\ e^{-2\theta} S .
+\]
+At least the fraction $(1-2\theta)_+$ of the ordered pairs have
+both endpoints good. Consequently
+\[
+ (1-4\theta)S\le
+ \overline{\mathbf1_H(y_i)\mathbf1_H(y_{i+N/2})M_i}.
+\]
+Add four times the weighted arithmetic--geometric mean bound to
+cancel $\theta S$. Integrate in the axial measure above. Its
+one-position marginal is Lebesgue measure and its opposite-pair
+marginal has density $K_t^r(y-y')$ by the semigroup law. The
+product with $K_t^l(x-x')$ gives $K_t^p(z-z')$ on $D\times D$.
+Integrating $S\le\overline f$ gives the first bound as well.
+The resulting bounds hold for each even $N$, so the lower limit
+proves \eqref{eq:opposite}.
+\end{proof}
+
+\subsection{Neumann cuts and sectional penalties}
+
+\begin{proof}[Proof of Theorem~\ref{th:parallel}]
+Use $p=d-4$ and $t=(d/2)(1-d^{-1/4}/2)$ as in
+Lemma~\ref{lem:moving}. We work for $m$ above a sufficiently large absolute threshold. For
+smaller $m$ decrease $c$ and use the general bound with constant
+$1.423$, which needs no operator-valued Lieb--Thirring inequality.
+Put $r=d-m$,
+$l=m-4$ and use a uniformly random orthonormal four-frame in
+$\mathbb R^m$, spanning $C$ with orthogonal complement $P$ there.
+Use the remaining columns of a Haar orthogonal matrix for coordinates
+on $P$. Write
+\[
+ Q=\sum_{i=1}^4[-e_i,e_i],\qquad L=\kappa\sqrt{md}
+\]
+where $e_i$ are the frame vectors and $\kappa>0$ is a small absolute
+constant to be fixed. As in Section~\ref{sec:convex} tile $C$ by open
+cubes $C_j$ of side $L$, ignoring faces. Project the part of $U$
+above each cube onto $\mathbb R^r\times P$, giving a bounded open
+set $G_j$. Its section $G_{j,y}$ in $P$ is convex or empty for almost
+all $y$. Only finitely many cubes are needed since $U$ is bounded.
+
+At each nonempty convex section put
+\[
+ K=\overline{U_y},\quad v=|K|,\quad S=|\partial K|,\quad
+ F=\sqrt d\,S/v,\quad D(z)=S^{-1}\int_{\partial K}|\nu\cdot z|\,dS,
+ \qquad J=\sqrt m\sum_{i=1}^4 D(e_i).
+\]
+Here $D$ is a seminorm, and these quantities depend on $y$.
+Set $v,F$ to zero on empty or exceptional sections. The union
+of $C_j+G_{j,y}$ lies in $K+LQ$. For $B_0=|K+LQ|/v$ we have
+\begin{equation}\label{eq:growth}
+ B_0\le e^{\kappa J F},\qquad
+ B_0\le 1+e\sum_{i=1}^4(\kappa J F)^i .
+\end{equation}
+The first bound follows by the tangent argument for
+\eqref{eq:outerfour}. For the second, $|K+sQ|$ is a polynomial
+of degree at most four with nonnegative coefficients. Indeed add
+the segments successively and use the same formula on the projected
+bodies. Bound each coefficient separately at the scale where the
+exponent in the first bound is one.
+
+For any $z\in\mathbb R^m$ and $s\ge0$, setting $W_s=K+sQ$, we have
+\begin{equation}\label{eq:overlap}
+ \frac{|W_s\cap(W_s-z)|}{v}
+ \le\exp\left(\frac{s J F}{\sqrt{md}}-\frac{F D(z)}{2\sqrt d}\right).
+\end{equation}
+Indeed $Y=W_s\cap(W_s-z)$ satisfies $Y+[0,z]\subset W_s$.
+For $0<u<1$ we have
+\[
+ (1-u)\left(K+\frac{u}{1-u}[0,z]\right)+uY\subset K+usQ.
+\]
+Apply Brunn--Minkowski and differentiate the volume-root bounds
+at zero as for \eqref{eq:innerfour}. The derivative of volume on
+adding $[0,z]$ at unit speed is $S D(z)/2$, by projection. This proves
+\eqref{eq:overlap}, the zero-volume case being immediate.
+
+Let $F_1>1$ be a large fixed number. Call heights with $F\le F_1$
+good, and the others bad. We define on each $G_j$ an operator $H_j$
+as in Lemma~\ref{lem:moving}, with the same $w$ and $e$ across cubes
+and a separate potential $W_j$. Initially take $w=0$, $W_j=0$.
+Make a change only on bad heights where
+\[
+ A_*=\max_{|u|=1}D(u)>F^{-1/4}.
+\]
+There choose a chord direction $u$ as follows.
+\begin{enumerate}
+\item If some unit $u\in P$ satisfies $D(u)>A_*/3$, take such a
+direction, set $w=1$, $e=u$, and put $\beta=1$.
+\item Otherwise take a unit $u\in C$ with $D(u)>A_*/3$,
+leave $w=0$, and put $\beta=1/m$. Such a choice exists by
+subadditivity applied to the two projections of a maximizing vector.
+This case has probability $O(e^{-c_1 m})$ for a fixed section. Indeed
+a fixed unit vector with $D$ at least $3A_*/4$ must project onto
+$C$ with length at least $1/4$, by subadditivity and homogeneity.
+The probability bound follows from the spherical coordinate density.
+\end{enumerate}
+When $w=0$ any fixed unit vector in the chosen coordinates on $P$
+will serve as $e$. In the two cases just listed put $\ell=\sqrt{d/F}$.
+For $x\in G_{j,y}$ set
+$W_j(y,x)=0$ if some lift of $x$ in $U_y$ with cube coordinate
+in $C_j$ lies on a chord in direction $u$ of length greater than
+$\ell$. In the absence of such a lift take $W_j(y,x)=\beta/\ell^2$.
+
+These choices are measurable. Work outside a fixed measurable null
+set of exceptional heights. Convex section closures are approximated
+by convex hulls of their rational points from a fixed enumeration,
+so volumes, areas and projections are measurable by continuity.
+The formula for $D$ uses only projection volumes and surface area.
+Use countable dense lists of directions in the chosen coordinates
+for the suprema and strict tests. The long-chord test uses rational
+cube coordinates for the lift and rational positive distances to
+two points on opposite sides within the section. The strict tests
+suffice by openness and convexity. All the arguments apply jointly
+in the frame. Each $W_j$ is locally bounded, since any lift inside
+$U$ gives a common interior ball for nearby sections, and an
+interior ball of radius $\rho$ implies $\rho S\le m v$ by divergence.
+
+The form of $U$ dominates the direct sum of product forms with
+$H_j$ in the base and $(1-1/m)$ times the Neumann Laplacian on
+the cubes, under zero extension and restriction. In fact, before
+cutting, integrate along the $u$-lines at fixed height.
+On chords of length at most $\ell$ the one-dimensional Dirichlet
+inequality gives the cost $\pi^2/\ell^2$. In the first case half
+of the energy along $u$ pays for $W_j$. In the second, use the
+fraction $1/m$ reserved from the cube energy. On a longer chord
+the penalty is zero everywhere, even if the chord crosses several
+cubes. The comparison follows first on compact smooth tests and
+then by form closure.
+
+Set
+\[
+ Z_j=(4\pi t)^{p/2}\operatorname{Tr}\exp(-t(H_j-w/d)).
+\]
+Apply \eqref{eq:fourcount} with cube side $L/\sqrt{1-1/m}$ in
+the lattice count alone and $H_j$ in place of the Dirichlet
+Laplacian. For $0\le i<4$ use
+\[
+ R_{i/2}(H_j,1)\le d^{2-i/2} R_2(H_j,1+1/d)
+\]
+term by term, including equality at the count endpoint.
+Lemma~\ref{lem:moving} applies with $T=1$ to the leading term
+and $T=1+1/d$ to the rest, where $T^b$ stays bounded.
+The relative cost of each lower term is $O((\sqrt d/L)^{4-i})$.
+Since $L_{0,4}L_{2,p}=L_{0,d}$, this gives
+\begin{equation}\label{eq:rankbase}
+ N_U(1)/L_{0,d}\le (1+C_\kappa/\sqrt m)\sum_j L^4 Z_j .
+\end{equation}
+
+\subsection*{A uniform estimate on the sectional traces}
+
+Apply Lemma~\ref{lem:cyclic} to $H_j-w/d$. Write $f_j(y)$ for
+the corresponding sectional trace with its normalization, and put
+$f=\sum_j L^4 f_j$. The measurability argument in that lemma also
+applies to the frame, since in moving coordinates the sets are
+given by projections of an open set in the parameters and the
+spatial variables. We claim that for any fixed small $\eta>0$ we
+can choose $F_1$ large and then $\kappa$ small so that
+\begin{equation}\label{eq:fibergain}
+ \mathbb E f(y)\le
+ \begin{cases}
+  v(1-c_2\min(F,1)),&F\le F_1,\\
+  \eta v,&F> F_1
+ \end{cases}
+\end{equation}
+for almost all heights when $m$ is sufficiently large. Here $c_2>0$
+is absolute. Expectation is in the frame.
+
+First, $J$ has uniformly bounded exponential square moment
+$\mathbb E\exp(c_3 J^2)\le C$. Apply Jensen to the normalized
+surface measure and the four summands, then use the density of
+a spherical coordinate, proportional to $(1-u^2)^{(m-3)/2}$
+with normalizing constant $O(\sqrt m)$. In particular
+$\mathbb E B_0\le1+C\kappa F$ when $\kappa F\le1$.
+
+When no changes are made in the section, keep a single midpoint in
+the heat trace. With $z$ conditionally Gaussian in $P$ of covariance
+$tI/2$, equations \eqref{eq:growth} and \eqref{eq:overlap} give
+\begin{equation}\label{eq:midfiber}
+ f(y)/v\le \mathbb E_z\min\{B_0,\exp(\kappa J F-FD(z)/(2\sqrt d))\}.
+\end{equation}
+Indeed the same shift preserves the cube coordinate in every
+product, so the surviving volumes sum to at most the intersection
+volume for the expanded body. For $J$ bounded we have
+$S^{-1}\int_{\partial K}|\Pi_P\nu|\,dS\ge1-J/\sqrt m\ge1/2$
+for large $m$. Thus $D(z)/\sqrt d$ has mean bounded below and
+bounded second moment by the one-dimensional Gaussian formula and
+Jensen. With probability bounded below over both choices, $J$ is
+bounded by an absolute constant and $D(z)/\sqrt d$ is bounded below
+by another positive constant. For small $\kappa$ this gains at least
+$c_4\min(F,1)$ over $B_0\ge1$ on that event. This gives the first
+case of \eqref{eq:fibergain} by choosing $\kappa F_1$ small.
+
+Suppose $F>F_1$ but $A_*\le F^{-1/4}$. Again \eqref{eq:midfiber}
+applies. Now the event just used, with suitable constants, fails with
+probability at most $C_N F^{-N}$ for any fixed $N$. To see this,
+for a standard Gaussian $g$ on any subspace the centered $q$th
+absolute moment of $D(g)$ is at most $C_q A_*^q$, $q\ge2$.
+Indeed $D$ is $A_*$-Lipschitz. Interpolate from $g$ to an independent
+copy $g'$ along $g\cos u+g'\sin u$, $0\le u\le\pi/2$.
+At every time the velocity is an independent standard Gaussian
+relative to the position. Apply Jensen to the independent copy and
+to the integral of the derivative, smoothing the function first.
+The same estimate holds for Euclidean length with Lipschitz bound
+one. In $\mathbb R^m$, $\mathbb E D(g)=\sqrt{2/\pi}$ and
+$A_*\ge c/\sqrt m$ by averaging over unit vectors.
+Writing a uniform direction as $g/|g|$, these moment estimates
+give the claimed upper tail at a fixed large constant for $J$,
+by a union bound on the four directions. On frames with $J$ bounded
+apply the moments conditionally to the Gaussian on $P$ to get the
+lower tail for $D(z)/\sqrt d$. Thus off the exceptional event we
+have a bound $e^{-c_5F}$ in \eqref{eq:midfiber}. On it use
+Cauchy--Schwarz and $(\mathbb E B_0^2)^{1/2}\le C(1+F^4)$.
+The sum is at most $\eta$ for large $F_1$.
+
+It remains to consider $F>F_1$ and $A_*>F^{-1/4}$. The
+Golden--Thompson inequality and free diagonal bound give
+\[
+ f_j(y)\le \sqrt2 e^{t/d}\int_{G_{j,y}} e^{-tW_j(y,x)}\,dx.
+\]
+Here the free diagonal factor after normalization is
+$(\det A)^{-1/2}\le\sqrt2$. One may truncate the nonnegative
+potential first, or use Jensen on the integral of the potential
+along the killed bridge and cyclicity. The latter follows by
+Feynman--Kac and the semigroup property.
+The contribution to $\mathbb E f(y)/v$ where the penalty is positive
+is at most
+\[
+ C(1+F^4)\left(e^{-c_6 F}+e^{-c_6 m} e^{-c_6 F/m}\right)
+\]
+by \eqref{eq:growth}, Cauchy--Schwarz and the probability of the
+second choice of chord direction. This is uniformly small for large
+$F_1$ and $m$, since the supremum of $F^4 e^{-c_6 F/m}$ is $O(m^4)$.
+
+For the unpenalized part define
+\[
+ K'=(K-\ell u/2)\cap(K+\ell u/2),\qquad
+ K_*=(K-\ell u/4)\cap(K+\ell u/4).
+\]
+Every point on a longer chord is within $\ell/2$ along it of the
+midpoint of a segment of length $\ell$ in $K$. Thus the unpenalized
+product points all lie in $K'+LQ+[-\ell u/2,\ell u/2]$.
+Since $K'+[-\ell u/4,\ell u/4]\subset K_*$, linearity of volume
+in the length of an added segment bounds this volume by
+$2|K_*+LQ|$. By polynomial growth with nonnegative coefficients
+and \eqref{eq:overlap} at $s=L/F$, $z=\ell u/2$, we have
+\[
+ \frac{|K_*+LQ|}{v}
+ \le F^4\frac{|K_*+(L/F)Q|}{v}
+ \le F^4\exp\left(\kappa J-\frac{F^{1/4}}{12}\right).
+\]
+Indeed adding the smaller cube to the intersection gives a subset
+of the intersection of the enlarged translates. The argument also
+works for $u\in C$. Take expectations using the exponential moment
+of $J$. This finishes \eqref{eq:fibergain}.
+
+\subsection*{Paying for the lattice error}
+
+Let $D_j$ denote the part of $G_j$ at good heights. Write
+$V_g=\int_{F\le F_1}v\,dy$, $V_b=V-V_g$ and
+$I_g=\int_{F\le F_1}\min(F,1)v\,dy$. By \eqref{eq:growth},
+\[
+ \mathbb E\sum_j L^4|D_j|\le V_g+C\kappa F_1 I_g,\qquad
+ \sum_j L^4|D_j|\le C d^2 V
+\]
+for every frame in the second bound, since $J\le4\sqrt m$ and
+$\kappa F_1\le1$.
+Assume $R\le R_*=\alpha d\sqrt{dm}$ with $\alpha>0$ fixed.
+Every $D_j$ of positive measure has volume radius in dimension
+$p$ at most
+\[
+ R_*\left(Cd^2\frac{\omega_d}{\omega_p}(R_*/L)^4\right)^{1/p}
+ \le 2R_*
+\]
+for large $d$, since the quantity inside parentheses grows at most
+polynomially. Rearrangement for the radial decreasing Gaussian gives
+\[
+ \int_{D_j}\int_{D_j}K_t^p(z-z')\,dz\,dz'
+ \le |D_j|(1-c_7/(\alpha\sqrt m))
+\]
+for sufficiently large $m$ depending on $\alpha$. Indeed the
+displacement has length at least $d/5$ with probability at least
+$1/2$ for large $d$, by the mean and variance of its squared length.
+For a ball of radius $R'$ and displacement of length $s$ the missing
+overlap fraction is
+\[
+ 2\frac{\omega_{p-1}}{\omega_p}
+  \int_0^{\min(s/(2R'),1)} (1-u^2)^{(p-1)/2}du
+ \ge c_8\min(1,\sqrt p\,s/R'),
+\]
+by the two caps formula and restriction to $u\le1/\sqrt p$.
+
+Sum the second inequality of \eqref{eq:opposite} with weights $L^4$
+and average. By \eqref{eq:fibergain},
+\[
+ 5\mathbb E\sum_j L^4 Z_j
+ \le (5-c_7/(\alpha\sqrt m))V_g+
+       (C\kappa F_1-4c_2)I_g+4e\eta V_b.
+\]
+Choose $\eta$ so that $4e\eta<1$, then $F_1$ large and $\kappa$
+small enough for \eqref{eq:fibergain} and $C\kappa F_1<4c_2$.
+Take $\alpha$ small enough that $c_7/(5\alpha)>2C_\kappa$
+in \eqref{eq:rankbase}. For all sufficiently large $m$ this proves
+$N_U(1)<L_{0,d} V$ whenever $R\le R_*$. Evaluation at the Weyl
+energy as in Theorem~\ref{th:convex} gives the conclusion.
+\end{proof}
+
+\section*{Acknowledgments}
+This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
+
+\begin{thebibliography}{9}
+\bibitem{BLL} H. J. Brascamp, E. H. Lieb and J. M. Luttinger, \emph{A general rearrangement inequality for multiple integrals}, J. Funct. Anal. \textbf{17} (1974), 227--237.
+\bibitem{FLPS} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, \emph{P\'olya's conjecture for Euclidean balls}, Invent. Math. \textbf{234} (2023), 129--169.
+\bibitem{Freitas} P. Freitas, \emph{A remark on P\'olya's conjecture at low frequencies}, Arch. Math. (Basel) \textbf{112} (2019), 305--311.
+\bibitem{HH} E. M. Harrell II and L. Hermi, \emph{Differential inequalities for Riesz means and Weyl-type bounds for eigenvalues}, \href{https://arxiv.org/abs/0705.3673v1}{arXiv:0705.3673v1} (2007).
+\bibitem{LW} A. Laptev and T. Weidl, \emph{Sharp Lieb--Thirring inequalities in high dimensions}, \href{https://arxiv.org/abs/math-ph/9903007v2}{arXiv:math-ph/9903007v2} (1999).
+\bibitem{Nemes} G. Nemes, \emph{Proofs of two conjectures on the real zeros of the cylinder and Airy functions}, \href{https://arxiv.org/abs/2010.13069v2}{arXiv:2010.13069v2} (2021).
+\bibitem{Peteranderl} J. W. Peteranderl, \emph{Sharp Lieb--Thirring inequalities via compensated dimensional lifting}, \href{https://arxiv.org/abs/2612.37724v1}{arXiv:2612.37724v1} (2026).
+\bibitem{RS} L. Read and M. R. Schulz, \emph{The sharp one-dimensional Lieb--Thirring inequality for the sum of eigenvalues}, \href{https://arxiv.org/abs/2609.10478v2}{arXiv:2609.10478v2} (2026).
+\end{thebibliography}
+\end{document}
