@@ -11,7 +11,7 @@
 \emergencystretch=1.5em
 \raggedbottom
 \hypersetup{
-  pdftitle={High-Dimensional Drums of Any Shape Obey P\'olya's (1954) Conjecture at Every Tone up to a Superexponential Rank},
+  pdftitle={High-Dimensional Drums of Any Shape Obey Pólya's (1954) Conjecture at Every Tone up to a Superexponential Rank},
   pdfauthor={Dave Goel}
 }
 
@@ -29,8 +29,12 @@
 
 \title[P\'olya's conjecture for the first eigenvalues in high dimension]{High-Dimensional Drums of Any Shape Obey P\'olya's (1954) Conjecture at Every Tone up to a Superexponential Rank}
 \author{Dave Goel}
-\subjclass[2020]{Primary 35P15; Secondary 35P20, 60J65, 52A40}
-\keywords{P\'olya's conjecture, Dirichlet eigenvalues, Weyl law, high dimension, Lieb--Thirring inequalities, rearrangement inequalities, Brownian bridge}
+\subjclass[2020]{Primary 35P15; Secondary 35P20, 49R05, 52A40, 60J65}
+\keywords{P\'olya's conjecture, Dirichlet eigenvalues, Weyl law, high dimension, Lieb--Thirring inequalities, rearrangement inequalities, Brownian bridge, spectral shape optimization, eigenvalue gaps, two-phase inequalities}
+
+\newcommand{\Rd}{\mathbb R^d}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dist}{\operatorname{dist}}
 
 \begin{document}
 
@@ -43,23 +47,61 @@
 \vspace{0.5\baselineskip}
 
 \begin{abstract}
-For every open set of finite positive volume in $\mathbb R^d$, we prove the strict Dirichlet P\'olya inequality for every eigenvalue of index at most $(1.825\sqrt d)^d$ when $d$ is sufficiently large. The dimension threshold is independent of the set. In the same large dimensions, for bounded convex domains we obtain all indices through $(cd)^d$ for an absolute constant $c>0$. More generally, if a bounded open set has convex or empty parallel sections of dimension $1\le m<d$ almost everywhere, we obtain $(c\sqrt{dm})^d$ indices. We use operator-valued Lieb--Thirring inequalities and monotonicity of normalized Riesz means to reduce the count to heat traces on random affine sections. Fix $1\le p<d$. In a uniformly random $p$-plane we take finitely many displacements whose conditional law in orthonormal coordinates of that plane is centered jointly Gaussian with covariance blocks $Q_{ij}I_p$, where $Q$ is a fixed positive semidefinite matrix and $I_p$ is the identity matrix. We prove that the equal-volume ball maximizes the mean overlap for all open sets of finite positive volume if and only if $\operatorname{rank}Q\le d$. Applying this to a Brownian bridge gives a limiting upper bound expressed by a one-dimensional Airy heat trace. Without operator-valued Lieb--Thirring inequalities we obtain the first $(1.423\sqrt d)^d$ eigenvalues in general, and the ranges $(cd)^d$ and $(c\sqrt{dm})^d$ stated above for convex sets and convex sections remain.\footnotemark[2]
+P\'olya conjectured in 1954 that every Dirichlet eigenvalue of a domain in $\mathbb R^d$ is at least the value that Weyl's law predicts from its rank and the volume of the domain.
+We prove this with strict inequality for every open set of finite positive volume and every rank up to $(1.825\sqrt d)^d$, when $d$ exceeds a threshold independent of the set.
+The proof uses operator-valued Lieb--Thirring inequalities and monotonicity of normalized Riesz means to reduce the count to heat traces on random sections, and samples a Brownian bridge at finitely many times.
+For $1\le p<d$, move a uniformly random point of $U$ by finitely many centered jointly Gaussian displacements in a uniformly random $p$-plane, with covariance blocks $Q_{ij}I_p$ in orthonormal coordinates, where plane and displacements are chosen independently of the point.
+The probability that all moved points lie in $U$ is at most that for the equal-volume ball, for every open $U$ of finite positive volume, if and only if $\operatorname{rank}Q\le d$.
+In large dimensions, combining the general bound with Neumann cuts in four directions gives the range $(cd)^d$ for bounded convex domains, with an absolute constant $c>0$, and $(c\sqrt{dm})^d$ for bounded open sets whose parallel sections of dimension $1\le m<d$ are convex or empty almost everywhere.
+We also study the infimum of the volumes of open sets with at least $j$ eigenvalues not exceeding one.
+P\'olya's conjecture bounds it below by $(2\pi)^d j/\omega_d$, where $\omega_d$ is the volume of the unit ball.
+In every dimension $d\ge2$ we prove that it increases from $j$ to $j+1$ by at least $c_d j^{-(d-1)/2}$, where $c_d>0$ depends only on $d$.
+Hence at fixed volume the infimum of the $(j+1)$st eigenvalue is strictly larger than that of the $j$th.
+We assume neither existence nor regularity of optimal sets.\footnotemark[2]
 \end{abstract}
 \footnotetext[1]{\raggedright Public chronology (UTC; \href{https://mathpreprints.org/LTHJV.NZZDV}{mathpreprints.org/LTHJV.NZZDV} and \href{https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/main/timestamps}{timestamp proofs}):
 \begin{itemize}[leftmargin=1.05em,topsep=0.5pt,itemsep=0.2pt,parsep=0pt]\raggedright
 \item \textbf{2026-12-26, 10:35 UTC} --- v1: \href{https://doi.org/10.5281/zenodo.25653674}{doi:10.5281/zenodo.25653674} (latest \href{https://doi.org/10.5281/zenodo.25653673}{25653673}) \textperiodcentered{} \href{https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/v1}{GitHub v1}
+\item \textbf{2026-12-27, 06:50 UTC} --- v2: \href{https://doi.org/10.5281/zenodo.25677791}{doi:10.5281/zenodo.25677791} \textperiodcentered{} \href{https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/v2}{GitHub v2}
 \end{itemize}}
 \footnotetext[2]{Lean formalization forthcoming.}
 \setcounter{footnote}{2}
 
 \section{Introduction}
 
+\paragraph{Main results.}
+How small can an open set be if $j$ of its Dirichlet eigenvalues are at most one?
+For $d\ge2$ and $j\ge1$ let $m_j$ be the infimum of the volumes of the open sets in $\mathbb R^d$ of finite volume that have at least $j$ Dirichlet eigenvalues not exceeding one, counted with multiplicity.
+By scaling, $m_j^{2/d}$ is the infimum of the $j$th eigenvalue over the open sets of volume one.
+P\'olya \cite{Polya} conjectured in 1954 that the number of eigenvalues up to any energy is at most the leading term of Weyl's law.
+For all open sets of finite positive volume in $\mathbb R^d$ together, this is equivalent to
+\[
+ m_j\ge\frac{j}{L_{0,d}}\quad(j\ge1),\qquad L_{0,d}=(2\pi)^{-d}\omega_d ,
+\]
+where $\omega_d$ is the volume of the unit ball. By the work of Berezin \cite{Berezin} and of Li and Yau \cite{LY}, the bound holds for all $d$ and $j$ with the extra factor $(d/(d+2))^{d/2}$ on the right. Colbois and El Soufi \cite[Corollary~2.2]{CES} show that the conjecture is equivalent to a statement about the limit of $m_j/j$. We prove two results about the numbers $m_j$.
+
+\smallskip
+\noindent\textit{I. The first ranks in high dimension.}
+If $d$ is sufficiently large, the bound holds for every $j\le(1.825\sqrt d)^d$. Moreover, the $j$th Dirichlet eigenvalue $\lambda_j(U)$ of every open set $U$ of finite positive volume satisfies $\lambda_j(U)>4\pi^2(j/(\omega_d|U|))^{2/d}$ for these $j$ (Theorem~\ref{th:ranks}). For bounded convex sets the range is $(cd)^d$ with an absolute constant $c>0$ (Theorem~\ref{th:convex}). For bounded open sets almost all of whose parallel sections of dimension $m$ are convex or empty it is $(c\sqrt{dm})^d$ (Theorem~\ref{th:parallel}).
+
+\smallskip
+\noindent\textit{II. The step from one rank to the next.}
+In every dimension $d\ge2$ there is a constant $c_d>0$ such that, for every $j\ge1$,
+\[
+ c_d\,j^{-(d-1)/2}\le m_{j+1}-m_j\le m_1
+\]
+(Theorem~\ref{M:th:gap}). The upper bound is due to Colbois and El Soufi \cite[Corollary~2.1]{CES}. The lower bound says that one more eigenvalue always needs more volume, by at least a fixed multiple of $j^{-(d-1)/2}$. In particular, if an open set of volume one minimizes the $j$th eigenvalue, then its $(j+1)$st eigenvalue, counted with multiplicity, is strictly larger than its $j$th.
+
+\smallskip
+The first result bounds the numbers $m_j$ from below, at the first ranks and in sufficiently high dimension. The second bounds their increments, at every rank and in every dimension from two up. Added up, these lower bounds on the increments show only that $m_j$ grows at least like $\sqrt j$ for $d=2$ and like $\log j$ for $d=3$, and for $d\ge4$ their sum stays bounded. So they do not give P\'olya's conjecture, which remains open at unrestricted rank. The two proofs are independent of each other. Sections~\ref{sec:lift} to~\ref{sec:parallel} contain the first and Sections~\ref{M:sec:gaps} to~\ref{M:sec:saving} the second. The letters $p$, $h$, $H$, $Q$ and $C_d$ have separate meanings in the two groups of sections. The letter $m$ without an index is the dimension of a section and is unrelated to $m_j$.
+
+\paragraph{The first ranks.}
 Let $U$ be an open set of finite positive volume $|U|$ in $\mathbb R^d$, $d\ge2$.
 Write $\lambda_n(U)$ for the Dirichlet eigenvalues of $-\Delta$,
 ordered nondecreasingly with multiplicity, starting at $n=1$.
 The form domain is $H^1_0(U)$. Put
 $N_U(E)=\#\{n:\lambda_n(U)\le E\}$ for $E>0$, and let $\omega_d$
-be the volume of the unit ball. In 1954 P\'olya conjectured that
+be the volume of the unit ball. In this notation P\'olya's conjecture says that
 $N_U(E)\le (2\pi)^{-d}\omega_d |U| E^{d/2}$ always holds. This is known for domains
 that tile space and for balls in every dimension (see \cite{FLPS}).
 
@@ -114,6 +156,8 @@ uniform over $R\sqrt E\le d^{3/2}/a$ for each fixed $a>0$. The limiting
 upper bound for the ratio to the Weyl term is $CH(a)$, where $C$ is
 respectively $e$, $2e/\sqrt3$ or $e^2/2$ and $H$ is the bridge
 probability factor computed below.
+
+For a single fixed set, P\'olya's bound is known at high frequencies in many cases. Ivrii \cite{Ivrii} proved the two-term Weyl law for smooth bounded domains whose periodic billiard paths have measure zero, and P\'olya's bound follows above a frequency that depends on the domain. Peng and Wu \cite[Theorem~B]{PW} state the law without this condition. Perreault \cite{PerConvex,PerSmooth,PerStar,PerBeyond} proved P\'olya's bound at high frequencies for many smooth domains by a different method, without relying on a two-term Weyl law for the interior Dirichlet count. A companion paper \cite{Perim} proves it at high frequencies for every open set of finite positive volume and finite perimeter. In all these results the frequency threshold depends on the set. Theorem~\ref{th:ranks} concerns the opposite end of the spectrum. It starts at the first eigenvalue, and one dimension threshold serves all open sets of finite positive volume.
 
 \section{From counts to heat traces on sections}\label{sec:lift}
 
@@ -1310,10 +1354,472 @@ $N_U(1)<L_{0,d} V$ whenever $R\le R_*$. Evaluation at the Weyl
 energy as in Theorem~\ref{th:convex} gives the conclusion.
 \end{proof}
 
+
+\section{Successive gaps between optimal eigenvalues}\label{M:sec:gaps}
+
+This section states the second result in full and reduces it to Theorem~\ref{M:th:cut}, a statement about a single set. Sections~\ref{M:sec:sparse} to~\ref{M:sec:saving} prove that theorem.
+
+For a nonempty open set $U\subset\Rd$ of finite volume let $H_U$
+be its nonnegative Dirichlet Laplacian with form domain $H^1_0(U)$.
+Write $\lambda_j(U)$ for the eigenvalues in nondecreasing order
+with repetitions, and $N_U(E)$ for the number at most $E$.
+The resolvent is compact by local compactness and control of the
+$L^2$ tails by the Sobolev embedding of the zero extensions into
+some $L^p$ with $p>2$. We use the real form throughout.
+Put
+\[
+        \Lambda_j=\inf_{|U|=1}\lambda_j(U),\qquad
+        m_j=\inf\{|U|:N_U(1)\ge j\}=\Lambda_j^{d/2} .
+\]
+The last equality follows by dilation. Both infima are unchanged
+by restricting to bounded open sets. Indeed approximate a finite
+trial basis in the form norm by smooth compactly supported functions,
+intersect $U$ with a large ball containing their supports, and dilate
+to recover the volume or energy requirement, respectively.
+
+\begin{theorem}\label{M:th:gap}
+For each $d\ge2$ there is $c_d>0$ such that for every $j\ge1$,
+\begin{equation}\label{M:eq:gap}
+     c_d j^{-(d-1)/2}\le m_{j+1}-m_j\le m_1 .
+\end{equation}
+In particular $\Lambda_{j+1}/\Lambda_j\ge 1+c'_d j^{-(d+1)/2}$
+for a dimensional $c'_d>0$. If a set of volume one minimizes
+$\lambda_j$, it satisfies this same ratio bound for
+$\lambda_{j+1}/\lambda_j$.
+\end{theorem}
+
+The upper bound is the subadditivity estimate of
+Colbois and El Soufi \cite[Corollary 2.1]{CES}. Place two bounded
+competitors far apart and add their counting functions. This also
+gives $m_j\le j m_1$. The lower bound addresses the opposite
+direction for the same sequence of infima. It allows multiplicity
+ending at $j$ on a minimizing set.
+For a perimeter constraint Bogosel \cite[Remarks 5.5--5.6]{Bog} obtained
+strict growth by boundary variation. For the volume problem see
+Kriventsov and Lin \cite[Theorem 1.1]{KL} on regularity and a
+weighted condition on the normal derivatives of active modes.
+We do not need existence or boundary regularity of a minimizing set.
+
+\begin{theorem}\label{M:th:cut}
+Let $d\ge2$. There is $b_d>0$ such that for any bounded open
+$U\subset\Rd$ of volume $V$ with $N_U(1)\ge2$, there is a bounded
+open $\widetilde G$ satisfying
+\[
+  N_{\widetilde G}(1)\ge N_U(1)-1,\qquad
+  |\widetilde G|\le V-b_d(1+V)^{-(d-1)/2}.
+\]
+\end{theorem}
+
+Applying Theorem~\ref{M:th:cut} to a minimizing sequence for $m_{j+1}$
+and using $m_{j+1}\le(j+1)m_1$ gives \eqref{M:eq:gap}.
+Divide by $m_j$ and take the power $2/d$ to obtain the ratio
+estimate, using $(1+x)^{2/d}\ge1+c_d''x$ on $0\le x\le1$
+and reducing the constant if needed. On a minimizer of $\lambda_j$
+use $\lambda_{j+1}(U)\ge\Lambda_{j+1}$.
+
+To prove Theorem~\ref{M:th:cut} we select a ball of radius $h$
+meeting $U$ in a fixed fraction of its volume, with little of $U$
+in any such ball higher up. For every low mode combination we
+evolve the trial backwards in heat time and measure the Gaussian
+masses of its two signs. Where both masses are positive, their
+logarithmic derivatives with respect to log time sum to at least
+four up to an integrable error on the scales we use. One linear condition
+then suffices to make every remaining trial of order $h^2$
+near the ball, in a local normalization. Cutting out the ball
+costs order $h^{d+2}$ in the quadratic form. A radial deformation
+recovers the energy with a volume increase of order
+$h^{d+2}V^{1-1/d}$. Balancing this against $h^d$ gives the exponent
+in \eqref{M:eq:gap}. Constants denoted by $c_d,C_d$ may change
+between estimates.
+
+\section{Two signs near a sparse half-space}
+\label{M:sec:sparse}
+
+Write $d\gamma_n=(2\pi)^{-n/2}e^{-|x|^2/2}\,dx$ on $\mathbb R^n$,
+and denote the Gaussian gradient Rayleigh quotient by
+\[
+             \mathcal R(g)=
+       \frac{\int |\nabla g|^2\,d\gamma_n}{\int g^2\,d\gamma_n}.
+\]
+We use real functions. The ambient dimension in the quotient will be
+clear from its argument.
+
+\subsection{The half-space comparison}
+
+For disjoint nonzero nonnegative functions $g_1,g_2\in H^1(\gamma_n)$,
+\begin{equation}\label{M:eq:gauss-two}
+                    \mathcal R(g_1)+\mathcal R(g_2)\ge2 .
+\end{equation}
+Here disjoint means $g_1 g_2=0$ almost everywhere. This is the
+Gaussian two-phase inequality of Beckner, Kenig and Pipher together
+with Gaussian Faber--Krahn, see \cite[Theorems 3.2 and 3.3]{BJ}.
+We give a derivation from the spherical Friedland--Hayman
+inequality \cite{FH}, in the form proved in \cite[Section 5, (39)]{Salato}.
+
+By approximating $g_1-g_2$ and taking its two signs, it suffices
+to treat the signs of a smooth compactly supported function.
+This approximation uses cutoff and mollification, and continuity
+of the sign parts in $H^1$. For $N>n+2$ consider on the unit sphere
+in $\mathbb R^N$ the functions
+\[
+                    f_i(\omega)=g_i(\sqrt N(\omega_1,\ldots,\omega_n)).
+\]
+For large $N$ they are nonzero, Lipschitz and Dirichlet on
+their disjoint open positivity sets by truncation at positive levels.
+For their spherical gradient quotients $\lambda_i$ the cited inequality
+gives $\alpha_1+\alpha_2\ge2$ where
+$\alpha_i(\alpha_i+N-2)=\lambda_i$ and $\alpha_i\ge0$.
+Indeed $\lambda_i$ dominate the corresponding first eigenvalues.
+Under uniform spherical probability the scaled coordinates $x$
+have density proportional to
+$(1-|x|^2/N)_+^{(N-n-2)/2}$ by polar integration. These densities
+converge to that of $\gamma_n$ by dominated convergence, using
+$e^{-|x|^2/4}$ for the unnormalized densities for large $N$.
+The squared spherical gradient divided by $N$ is
+$|\nabla g_i(x)|^2-(x\cdot\nabla g_i(x))^2/N$.
+Thus $\lambda_i/N\to\mathcal R(g_i)$, and $\alpha_i$ has the same
+limit. This proves \eqref{M:eq:gauss-two}.
+
+If both functions vanish almost everywhere on $x_1\ge0$, then
+\begin{equation}\label{M:eq:gauss-four}
+                    \mathcal R(g_1)+\mathcal R(g_2)\ge4 .
+\end{equation}
+In fact write $s=-x_1>0$, $y=(x_2,\ldots,x_n)$ and lift to
+$\mathbb R^{n+2}$ by putting $G(y,z)=g(-|z|,y)/|z|$ for
+$z\in\mathbb R^3$. The change of radial measure gives
+$\int G^2\,d\gamma_{n+2}=2\int g^2\,d\gamma_n$ and
+\[
+       \int|\nabla G|^2\,d\gamma_{n+2}
+                =2\int (|\nabla g|^2-g^2)\,d\gamma_n .
+\]
+For smooth tests supported inside the half-space expand
+$(\partial_s g-g/s)^2$ and integrate the mixed term by parts.
+The formula extends by density, since after cutoff on large balls
+the zero extension can be approximated by inward translation
+and mollification. The lift preserves disjointness. This proves
+\eqref{M:eq:gauss-four} by \eqref{M:eq:gauss-two}.
+
+\begin{lemma}\label{M:lem:almost}
+Suppose $0<a\le1$, and $g_1,g_2$ are nonzero compactly supported
+nonnegative $H^1(\Rd)$ functions with disjoint positivity sets up to
+null sets. Suppose in every ball of radius $a$ centered at $x_1>0$
+the union of their positivity sets occupies at most half the volume. Then
+\[
+             \mathcal R(g_1)+\mathcal R(g_2)\ge4-C_d\sqrt a.
+\]
+\end{lemma}
+
+\begin{proof}
+We may take $a$ small and each quotient at most four. Normalize
+each squared Gaussian norm to one. Conjugate by the square root
+of the density, $w=(2\pi)^{-d/4}e^{-|x|^2/4} g$. Then
+\[
+     \int w^2=1,\qquad
+     \mathcal R(g)=\int\big(|\nabla w|^2+(|x|^2/4-d/2)w^2\big).
+\]
+This follows by integration by parts. In particular the gradient
+norm and the second moment of $w^2$ are bounded. On the half-space
+$x_1>0$ take a cover by balls of radius $a$ centered there with
+bounded overlap, using a maximal separated set. On each such ball
+the integral of $w^2$ is bounded by $C_d a^2$ times the gradient
+integral by Poincar\'e and the half-volume zero set. Hence
+$\int_{x_1>0}w^2\le C_d a^2$.
+
+Multiply both conjugates by the same cutoff equal to one on
+$x_1\le0$, zero from $x_1=\sqrt a$ onward and linear between.
+The squared gradient norm increases by at most $C_d\sqrt a$, the second
+moment cannot increase and the squared mass loss is $O_d(a^2)$.
+Translate the cut functions by $-\sqrt a$ in the first coordinate.
+The moment changes by $O_d(\sqrt a)$ by Cauchy--Schwarz.
+Undoing the conjugation gives two disjoint functions supported in
+the closed lower half-space, with each quotient at most its old
+value plus $C_d\sqrt a$. Apply \eqref{M:eq:gauss-four}.
+\end{proof}
+
+\subsection{Evolution at the cutting point}
+
+\begin{lemma}\label{M:lem:gaussian}
+Let $U$ be bounded open, $H$ its Dirichlet Laplacian and
+$\mathcal E=\mathbf1_{[0,1]}(H)L^2(U)$ over the reals.
+Suppose $0<h\le1/4$ and every ball of radius $h$ centered
+at a point $x$ with $x_1>p_1$ meets $U$ in at most half the ball's volume.
+For $u\in\mathcal E$ put
+\[
+      S_p(u)^2=\int_U\frac{u(x)^2}{(1+|x-p|)^4}\,dx+\|(1-H)u\|_2^2.
+\]
+There is a subspace of $\mathcal E$ of codimension at most one
+on which
+\begin{equation}\label{M:eq:small}
+         \|u\|_{L^\infty(U\cap B_{2h}(p))}\le C_d h^2 S_p(u).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Translate $p$ to zero. Set
+\[
+ p_s(x)=(4\pi s)^{-d/2}e^{-|x|^2/(4s)},\qquad
+ u_s=e^{sH}u,\qquad
+ M_\pm(s)=\int p_s (u_s)_\pm^2 \quad(0<s\le1).
+\]
+Extend by zero. All positive exponentials here act on the finite
+spectral space only. With $v=(u_s)_+$ or $(u_s)_-$ we have
+\begin{equation}\label{M:eq:derivative}
+                       M_\pm'(s)=2\int p_s|\nabla v|^2 .
+\end{equation}
+In fact $w=\pm u_s$ satisfies $\partial_s w=Hw$ and $v=w_+$.
+Differentiate using the continuously differentiable squared
+positive part. The term $2\langle Hw,p_s v\rangle$ uses an
+admissible Dirichlet test and gives $2\int p_s|\nabla v|^2$
+plus $2\int v\nabla v\cdot\nabla p_s$. The latter cancels
+$\int v^2\Delta p_s$ from the derivative of the weight.
+
+Where $M_\pm(s)>0$, $sM_\pm'(s)/M_\pm(s)$ is the Gaussian quotient
+of $v(\sqrt{2s}\,\cdot)$. For $h^2\le s\le1$ the union of the two scaled
+positivity sets satisfies the sparsity condition of Lemma~\ref{M:lem:almost} with
+$a=h/\sqrt{2s}$. Thus if both masses are positive at $h^2$, they
+remain positive by \eqref{M:eq:derivative} and
+\[
+        s\frac{d}{ds}\log(M_+(s)M_-(s))\ge4-C_d(h^2/s)^{1/4}.
+\]
+The error has bounded integral against $ds/s$ on this range.
+Moreover $M_\pm(1)\le C_d S_p(u)^2$, since
+$\|u_1-\mathrm e u\|_2\le\mathrm e\|(1-H)u\|_2$
+by the spectral theorem. Integration gives
+\[
+                     M_+(h^2)M_-(h^2)\le C_d h^8 S_p(u)^4 ,
+\]
+also valid when a mass vanishes at $h^2$.
+
+Fix $s=h^2$ and impose the one real linear condition
+$\int p_{3s/2}u_s=0$. The two sign integrals against $p_{3s/2}$
+are equal. Their common value is at most
+\[
+     \left(\int p_{3s/2}^2/p_s\right)^{1/2}
+                 \min(M_+(s),M_-(s))^{1/2}\le C_d h^2 S_p(u).
+\]
+The Gaussian integral is finite and independent of $s$.
+Finally $u=e^{-sH}u_s$ and Dirichlet heat domination gives
+$|u(x)|\le\int p_s(x-y)|u_s(y)|\,dy$. For $|x|\le2h$
+one has $p_s(x-y)\le C_d p_{3s/2}(y)$ by completing the square.
+This proves \eqref{M:eq:small}.
+\end{proof}
+
+\section{A radial deformation with sublinear volume cost}
+\label{M:sec:radial}
+
+The distance added to a radius will be bounded, while the relative
+change of length along a sphere will decay inversely with its radius.
+This lets us save a fixed amount of energy near the center per unit
+of deformation, at a volume cost of order $V^{1-1/d}$.
+
+\begin{lemma}\label{M:lem:radial}
+Let $d\ge2$, let $U\subset\mathbb R^d$ be bounded open of volume $V$,
+and let $p\in\mathbb R^d$, $0<h\le1$. In dimension two suppose also
+that, in some choice of vertical direction, every ball of radius $h$
+with center strictly higher than $p$ meets $U$ in area at most
+$\delta h^2$, where $\delta>0$ is a sufficiently small absolute
+constant. Put $G=U\setminus\overline B_h(p)$.
+For $0<\epsilon\le1/20$ there is a bounded open set
+$\widetilde G$ of volume at most
+\[
+                 |G|+C_d\epsilon V^{1-1/d}
+\]
+and a linear $L^2$-isometry from $H^1_0(G)$ into
+$H^1_0(\widetilde G)$, denoted $v\mapsto\widetilde v$, such that
+\begin{equation}\label{M:eq:radial-gain}
+ \int_{\widetilde G}|\nabla\widetilde v|^2
+ \le \int_G|\nabla v|^2
+          -c_d\epsilon\int_G\frac{|v(x)|^2}{(1+|x-p|)^4}\,dx .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Translate $p$ to zero and set
+\[
+ \rho(r)=r+\epsilon\frac{r}{1+r},\qquad
+ \lambda(r)=\rho'(r)=1+\frac{\epsilon}{(1+r)^2}.
+\]
+Let $\widetilde G$ be the image under $r\theta\mapsto\rho(r)\theta$,
+where $\theta\in\mathbb S^{d-1}$. The Jacobian is
+$\lambda(r)(\rho(r)/r)^{d-1}\le1+C_d\epsilon/(1+r)$.
+The bound
+$\int_U(1+|x|)^{-1}\,dx\le C_d V^{1-1/d}$ follows for $V>0$
+by splitting at radius $V^{1/d}$ and integrating $|x|^{-1}$
+in the inner ball. This proves the volume estimate.
+The empty case is immediate.
+
+First take a smooth compact test $v$ on $G$ and extend it by zero.
+Use surface measure in $\theta$ and Lebesgue measure in $r$.
+Put
+\[
+ w(r,\theta)=r^{(d-1)/2}v(r\theta),\qquad
+ \rho(r)^{(d-1)/2}\widetilde v(\rho(r)\theta)
+                     =\lambda(r)^{-1/2}w(r,\theta).
+\]
+This preserves mass. The original energy, after one integration
+by parts in $r$, is
+\begin{equation}\label{M:eq:polar-energy}
+ \int_0^\infty\!\!\int_{\mathbb S^{d-1}}
+ \left(|w_r|^2+\frac{1}{r^2}
+       \left(|\nabla_\theta w|^2+\frac{(d-1)(d-3)}4 |w|^2\right)\right)
+                 \,d\theta\,dr .
+\end{equation}
+The transformed angular expression replaces $r^{-2}$ by $\rho^{-2}$.
+For the radial expression the new integral at each $\theta$ is
+\[
+ \int_0^\infty\left(\lambda^{-2}|w_r|^2+
+      \left(\frac{\lambda''}{2\lambda^3}
+                  -\frac{5(\lambda')^2}{4\lambda^4}\right)|w|^2
+              \right)\,dr ,
+\]
+by expanding the square and integrating the mixed term by parts.
+There are no end terms since $w$ vanishes near both ends.
+
+Write $d\sigma=dr\,d\theta$. The decrease of the radial energy
+is at least
+\[
+ \epsilon\int\left(\frac{3|w_r|^2}{2(1+r)^2}
+                         -\frac{3|w|^2}{(1+r)^4}\right)d\sigma .
+\]
+Indeed $1-\lambda^{-2}\ge(3/2)(\lambda-1)$ and
+$\lambda''=6\epsilon(1+r)^{-4}$. Integrating the derivative
+of $(1+r)^{-3}$ against $|w|^2$ and applying Cauchy--Schwarz gives
+\[
+      \int (1+r)^{-2}|w_r|^2\,d\sigma
+            \ge \frac94\int(1+r)^{-4}|w|^2\,d\sigma .
+\]
+Consequently the decrease is at least
+\begin{equation}\label{M:eq:radial-margin}
+ \epsilon\int\left(\frac{|w_r|^2}{12(1+r)^2}
+                        +\frac{3|w|^2}{16(1+r)^4}\right)d\sigma ,
+\end{equation}
+since $(3/2-1/12)(9/4)-3=3/16$.
+For $d\ge3$ the angular energy cannot increase, proving
+\eqref{M:eq:radial-gain} in these dimensions.
+
+In dimension two fix an open arc $I$ of length $\pi/3$
+centered on the upward vertical. For functions $f$ on the circle,
+\begin{equation}\label{M:eq:angular-arc}
+ \int_{\mathbb S^1} (|f'|^2-|f|^2/4)
+   \ge c\int_{\mathbb S^1}(|f'|^2+|f|^2)-C\int_I |f|^2
+\end{equation}
+with absolute $c>0$ and $C<\infty$.
+Indeed on functions vanishing on the arc the first Dirichlet
+eigenvalue of the remaining interval is $(3/5)^2>1/4$.
+Fix $0<c<((3/5)^2-1/4)/(1+(3/5)^2)$.
+If no $C$ worked, normalize a violating sequence in $L^2$ with
+$C$ tending to infinity. Its derivative norms stay bounded and
+its mass on $I$ tends to zero. A strong $L^2$ and weak $H^1$ limit
+would violate the indicated strict gap.
+
+Put $a(r)=1/(r^2(1+r))$. Since
+$r^{-2}-\rho^{-2}$ is between two positive absolute multiples of
+$\epsilon a(r)$, applying \eqref{M:eq:angular-arc} at each radius
+bounds the angular energy decrease below by
+\begin{equation}\label{M:eq:angular-margin}
+ c\epsilon\int a(r)(|w_\theta|^2+|w|^2)\,d\sigma
+             -C\epsilon\int_{\theta\in I}a(r)|w|^2\,d\sigma .
+\end{equation}
+We control the last integral using the sparse region. Cover
+$\{r\ge h,\ \theta\in I\}$ by balls $B$ of radius $h/8$
+centered in that set with bounded overlap, for instance from
+a maximal $h/8$-separated family. Their centers are strictly higher
+than zero. On each such ball, by Cauchy--Schwarz and the scaled
+embedding of $H^1$ into $L^4$ on a two-dimensional ball,
+\[
+   \int_B |v|^2
+       \le |U\cap B|^{1/2}\|v\|_{L^4(B)}^2
+       \le C\sqrt\delta\int_B (|v|^2+h^2|\nabla v|^2).
+\]
+The weight $a$ varies by a bounded factor on each ball. Multiply
+by this weight and sum. Since $v$ vanishes for $r\le h$, we get
+\[
+ \begin{split}
+ \int_{\theta\in I} a(r)|w|^2\,d\sigma
+   &\le C\sqrt\delta\int_G a(r)(|v|^2+h^2|\nabla v|^2)\,dx\\
+   &\le C'\sqrt\delta\int
+      \left(a(r)(|w|^2+|w_\theta|^2)
+                        +(1+r)^{-2}|w_r|^2\right)d\sigma .
+ \end{split}
+\]
+For the last inequality use $r^{1/2}v_r=w_r-w/(2r)$,
+$h^2/r^2\le1$ and $h^2 a(r)\le2(1+r)^{-2}$ when $r\ge h$,
+$h\le1$. Thus for sufficiently small absolute $\delta$ the error
+in \eqref{M:eq:angular-margin} is absorbed by its first term and
+the radial derivative term in \eqref{M:eq:radial-margin}. This proves
+\eqref{M:eq:radial-gain} also in the plane.
+
+Finally the image of each smooth compact test is smooth and
+compactly supported in $\widetilde G$. The mass identity and
+energy inequality applied to differences give the extension by
+density to the stated spaces.
+\end{proof}
+
+\section{Proof of the volume saving}\label{M:sec:saving}
+
+\begin{proof}[Proof of Theorem~\ref{M:th:cut}]
+Write $H=H_U$ and $\mathcal E=\mathbf1_{[0,1]}(H)L^2(U)$.
+Choose a dimensional $\delta>0$ smaller than half the unit ball
+volume, also small enough for Lemma~\ref{M:lem:radial} in the plane.
+For each sufficiently small $h>0$ some ball $B_h(p)$ meets $U$
+in volume at least $\delta h^d$. Indeed if all such balls met $U$
+in less, cover space by a bounded-overlap family of them.
+On each ball the squared $L^2$ norm of a zero-extended Dirichlet
+function is at most $C_d h^2$ times its gradient integral there,
+by Poincar\'e since at least half the ball is unoccupied.
+Summation would contradict $N_U(1)\ge1$ for $h$ small in terms of $d$.
+
+Take a highest such center $p$, with height measured in the first
+coordinate. This is possible by boundedness of $U$ and continuity
+of the volume of intersection in the center. Thus both
+Lemmas~\ref{M:lem:gaussian} and~\ref{M:lem:radial} apply.
+Use the subspace of codimension at most one supplied by
+Lemma~\ref{M:lem:gaussian}. For any $u$ in this subspace put
+\[
+    w=(1-H)u,\quad Q(u)=\int |\nabla u|^2-\int u^2,\quad
+    M(u)=\int (1+|x-p|)^{-4}u^2,\qquad S_p(u)^2=M(u)+\|w\|_2^2 .
+\]
+We have $Q(u)\le-\|w\|_2^2$ by the spectral theorem.
+
+Let $G=U\setminus\overline B_h(p)$ and choose a smooth cutoff
+$0\le\chi\le1$ vanishing on $B_{5h/4}(p)$, equal to one outside
+$B_{2h}(p)$, with $|\nabla\chi|\le C_d/h$.
+Then $v=\chi u\in H^1_0(G)$ by compact approximation.
+By \eqref{M:eq:small},
+\[
+        \int (1-\chi^2+|\nabla\chi|^2)u^2
+           \le \theta S_p(u)^2,\qquad \theta=C_d h^{d+2}.
+\]
+Since $S_p(u)^2\le2\|u\|_2^2$, the map to $v$ is injective
+for small $h$. Furthermore
+$(1-\theta)S_p(u)^2\le M(v)+\|w\|_2^2$.
+Testing with $\chi^2u$ gives
+\[
+ \begin{aligned}
+    Q(v)&=Q(u)+\langle w,(1-\chi^2)u\rangle+\int|\nabla\chi|^2u^2\\
+        &\le-\tfrac12\|w\|_2^2+2\theta S_p(u)^2
+         \le 4\theta M(v)
+ \end{aligned}
+\]
+when $\theta\le1/8$. This retains control of the form even for
+trials concentrated far from the cut.
+
+Take $\epsilon=4\theta/c_d$ using the constant of
+\eqref{M:eq:radial-gain}, with $h$ small enough for $\epsilon\le1/20$.
+The transported space on $\widetilde G$ then has nonpositive
+$Q$ and dimension at least $N_U(1)-1$. Its volume cost satisfies
+\[
+         |\widetilde G|\le V-\delta h^d+C_d h^{d+2} V^{1-1/d}.
+\]
+Set $h=c(1+V)^{-(d-1)/(2d)}$ with $c>0$ sufficiently small
+depending only on $d$. All the smallness conditions hold and the
+last term is at most $\delta h^d/2$. This proves the theorem.
+\end{proof}
+
 \section*{Acknowledgments}
 This work was done overwhelmingly by AI models, under author's supervision and steer, variously using Anthropic's Claude, OpenAI's ChatGPT and Google's Gemini. The author assumes full responsibility for the correctness of this manuscript.
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{99}
 \bibitem{BLL} H. J. Brascamp, E. H. Lieb and J. M. Luttinger, \emph{A general rearrangement inequality for multiple integrals}, J. Funct. Anal. \textbf{17} (1974), 227--237.
 \bibitem{FLPS} N. Filonov, M. Levitin, I. Polterovich and D. A. Sher, \emph{P\'olya's conjecture for Euclidean balls}, Invent. Math. \textbf{234} (2023), 129--169.
 \bibitem{Freitas} P. Freitas, \emph{A remark on P\'olya's conjecture at low frequencies}, Arch. Math. (Basel) \textbf{112} (2019), 305--311.
@@ -1322,5 +1828,23 @@ This work was done overwhelmingly by AI models, under author's supervision and s
 \bibitem{Nemes} G. Nemes, \emph{Proofs of two conjectures on the real zeros of the cylinder and Airy functions}, \href{https://arxiv.org/abs/2010.13069v2}{arXiv:2010.13069v2} (2021).
 \bibitem{Peteranderl} J. W. Peteranderl, \emph{Sharp Lieb--Thirring inequalities via compensated dimensional lifting}, \href{https://arxiv.org/abs/2612.37724v1}{arXiv:2612.37724v1} (2026).
 \bibitem{RS} L. Read and M. R. Schulz, \emph{The sharp one-dimensional Lieb--Thirring inequality for the sum of eigenvalues}, \href{https://arxiv.org/abs/2609.10478v2}{arXiv:2609.10478v2} (2026).
+\bibitem{BJ} T. Beck and D. Jerison, \emph{The Friedland--Hayman inequality and Caffarelli's contraction theorem}, \href{https://arxiv.org/abs/2102.00571v1}{arXiv:2102.00571v1} (2021).
+\bibitem{Bog} B. Bogosel, \emph{Regularity result for a shape optimization problem under perimeter constraint}, \href{https://arxiv.org/abs/1606.05878v2}{arXiv:1606.05878v2} (2016).
+\bibitem{CES} B. Colbois and A. El Soufi, \emph{Extremal eigenvalues of the Laplacian on Euclidean domains and closed surfaces}, \href{https://arxiv.org/abs/1403.1993v1}{arXiv:1403.1993v1} (2014).
+\bibitem{FH} S. Friedland and W. K. Hayman, \emph{Eigenvalue inequalities for the Dirichlet problem on spheres and the growth of subharmonic functions}, Comment. Math. Helv. \textbf{51} (1976), 133--161.
+\bibitem{KL} D. Kriventsov and F. Lin, \emph{Regularity for shape optimizers: the degenerate case}, \href{https://arxiv.org/abs/1710.00451v2}{arXiv:1710.00451v2} (2017).
+\bibitem{Salato} E. Salato, \emph{A self-contained proof of the Alt--Caffarelli--Friedman monotonicity formula}, \href{https://arxiv.org/abs/2506.13473v2}{arXiv:2506.13473v2} (2025).
+\bibitem{Berezin} F. A. Berezin, \emph{Covariant and contravariant symbols of operators}, Izv. Akad. Nauk SSSR Ser. Mat. \textbf{36} (1972), 1134--1167.
+\bibitem{LY} P. Li and S.-T. Yau, \emph{On the Schr\"odinger equation and the eigenvalue problem}, Comm. Math. Phys. \textbf{88} (1983), 309--318.
+\bibitem{Polya} G. P\'olya, \emph{Mathematics and plausible reasoning, Vol. II: Patterns of plausible inference}, Princeton University Press, Princeton, 1954.
+\bibitem{Ivrii} V. Ya. Ivrii, \emph{Second term of the spectral asymptotic expansion of the Laplace--Beltrami operator on manifolds with boundary}, Funct. Anal. Appl. \textbf{14} (1980), 98--106.
+\bibitem{PW} Q. Peng and P. Wu, \emph{Quantitative two-term Weyl laws on smooth bounded Euclidean domains}, \href{https://hexagonmath.org/2612.04269v1}{Hexagon 2612.04269v1} (2026).
+\bibitem{PerConvex} M. Perreault, \emph{Asymptotic Dirichlet P\'olya Inequality for Strictly Convex Domains in All Dimensions via Exterior Scattering and Vaaler Minorants}, preprint, December 19, 2026, \href{https://doi.org/10.5281/zenodo.25422489}{doi:10.5281/zenodo.25422489}.
+\bibitem{PerSmooth} M. Perreault, \emph{Asymptotic Dirichlet P\'olya Bounds for Smooth Convex and Large-Shadow Exterior-Nontrapping Domains via Positive-Operator Minorants}, preprint, December 19, 2026, \href{https://doi.org/10.5281/zenodo.25428329}{doi:10.5281/zenodo.25428329}.
+\bibitem{PerStar} M. Perreault, \emph{Asymptotic Dirichlet and Neumann P\'olya Bounds for All Smooth Strictly Star-Shaped Domains in All Dimensions via Conformal Exterior Metrics}, preprint, December 21, 2026, \href{https://doi.org/10.5281/zenodo.25467547}{doi:10.5281/zenodo.25467547}.
+\bibitem{PerBeyond} M. Perreault, \emph{Asymptotic Dirichlet and Neumann P\'olya Bounds Beyond Star-Shaped Domains via Conformal Exterior Metrics}, preprint, December 23, 2026, \href{https://doi.org/10.5281/zenodo.25569903}{doi:10.5281/zenodo.25569903}.
+\bibitem{Perim} D. Goel, \emph{Every Drum of Finite Perimeter Obeys P\'olya's (1954) Conjecture at High Enough Pitch, and Planar Ones at Every Pitch Once Stretched Enough}, Zenodo (2026), \href{https://doi.org/10.5281/zenodo.25655098}{doi:10.5281/zenodo.25655098}.
+
 \end{thebibliography}
+
 \end{document}

@@ -1,20 +1,22 @@
 # High-Dimensional Drums of Any Shape Obey Pólya's (1954) Conjecture at Every Tone up to a Superexponential Rank
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v1` (2026-12-26)  
+**Version:** `v2` (2026-12-27)  
 **Permanent record:** https://mathpreprints.org/LTHJV.NZZDV  
-**Preprint (Zenodo, v1):** https://doi.org/10.5281/zenodo.25653674  
+**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25677791  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25653673
 
 ## Abstract
 
-For every open set of finite positive volume in ℝ^d, we prove the strict Dirichlet Pólya inequality for every eigenvalue of index at most (1.825 √d)^d when d is sufficiently large. The dimension threshold is independent of the set. In the same large dimensions, for bounded convex domains we obtain all indices through (c d)^d for an absolute constant c > 0. More generally, if a bounded open set has convex or empty parallel sections of dimension 1 ≤ m < d almost everywhere, we obtain (c √(d m))^d indices. We use operator-valued Lieb–Thirring inequalities and monotonicity of normalized Riesz means to reduce the count to heat traces on random affine sections. Fix 1 ≤ p < d. In a uniformly random p-plane we take finitely many displacements whose conditional law in orthonormal coordinates of that plane is centered jointly Gaussian with covariance blocks Q_{ij} I_p, where Q is a fixed positive semidefinite matrix and I_p is the identity matrix. We prove that the equal-volume ball maximizes the mean overlap for all open sets of finite positive volume if and only if rank Q ≤ d. Applying this to a Brownian bridge gives a limiting upper bound expressed by a one-dimensional Airy heat trace. Without operator-valued Lieb–Thirring inequalities we obtain the first (1.423 √d)^d eigenvalues in general, and the ranges (c d)^d and (c √(d m))^d stated above for convex sets and convex sections remain.
+Pólya conjectured in 1954 that every Dirichlet eigenvalue of a domain in R^d is at least the value that Weyl's law predicts from its rank and the volume of the domain. We prove this with strict inequality for every open set of finite positive volume and every rank up to (1.825√d)^d, when d exceeds a threshold independent of the set. The proof uses operator-valued Lieb–Thirring inequalities and monotonicity of normalized Riesz means to reduce the count to heat traces on random sections, and samples a Brownian bridge at finitely many times. For 1 ≤ p < d, move a uniformly random point of U by finitely many centered jointly Gaussian displacements in a uniformly random p-plane, with covariance blocks Q_ij I_p in orthonormal coordinates, where plane and displacements are chosen independently of the point. The probability that all moved points lie in U is at most that for the equal-volume ball, for every open U of finite positive volume, if and only if rank Q ≤ d. In large dimensions, combining the general bound with Neumann cuts in four directions gives the range (cd)^d for bounded convex domains, with an absolute constant c > 0, and (c√(dm))^d for bounded open sets whose parallel sections of dimension 1 ≤ m < d are convex or empty almost everywhere. We also study the infimum of the volumes of open sets with at least j eigenvalues not exceeding one. Pólya's conjecture bounds it below by (2π)^d j/ω_d, where ω_d is the volume of the unit ball. In every dimension d ≥ 2 we prove that it increases from j to j+1 by at least c_d j^(−(d−1)/2), where c_d > 0 depends only on d. Hence at fixed volume the infimum of the (j+1)st eigenvalue is strictly larger than that of the jth. We assume neither existence nor regularity of optimal sets.
 
 ## Contents
 
-- `paper/polya_initial_ranks_high_dimension_v1.pdf`: the paper (v1, 17 pages).
-- `paper/polya_initial_ranks_high_dimension_v1.tex`: its LaTeX source.
+- `paper/polya_initial_ranks_high_dimension_v2.pdf`: the paper (v2, 24 pages).
+- `paper/polya_initial_ranks_high_dimension_v2.tex`: its LaTeX source.
 - `SHA256SUMS`: checksums of the files.
+
+Earlier versions remain available at their tags.
 
 ## License
 
@@ -25,7 +27,7 @@ For every open set of finite positive volume in ℝ^d, we prove the strict Diric
 
 Independent RFC 3161 and OpenTimestamps (Bitcoin blockchain) cryptographic timestamp proofs for each public release:
 
-- **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-26 10:35:25 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981680** (`2026-12-26 11:21:01 UTC`)
+- **`v1`** — [`timestamps/v1/TIMESTAMP_PROOF.md`](https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/blob/main/timestamps/v1/TIMESTAMP_PROOF.md) | signed manifest [`timestamps/v1/SHA256SUMS.txt`](https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/blob/main/timestamps/v1/SHA256SUMS.txt) (3 files: PDF, TeX source, source archive) | RFC 3161 (DigiCert): `2026-12-26 10:35:25 UTC` (verified) | Bitcoin (OpenTimestamps): **Confirmed in Bitcoin block #981680** (`2026-12-26 11:21:01 UTC`)
 
 Each proof certifies its own signed `timestamps/<version>/SHA256SUMS.txt` manifest (distinct from any repository root `SHA256SUMS` file), listing the exact files covered by that release timestamp.
 
