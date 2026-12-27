@@ -1,9 +1,9 @@
 # High-Dimensional Drums of Any Shape Obey Pólya's (1954) Conjecture at Every Tone up to a Superexponential Rank
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v2` (2026-12-27)  
+**Version:** `v3` (2026-12-27)  
 **Permanent record:** https://mathpreprints.org/LTHJV.NZZDV  
-**Preprint (Zenodo, v2):** https://doi.org/10.5281/zenodo.25677791  
+**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25688167  
 **All versions (Zenodo):** https://doi.org/10.5281/zenodo.25653673
 
 ## Abstract
@@ -12,16 +12,16 @@ Pólya conjectured in 1954 that every Dirichlet eigenvalue of a domain in R^d is
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/main/lean (checked with `lake comparator` using `nanoda` 0.4.32). **Partial formalization.** All six main theorems of version 2 of the paper (eight Lean theorem declarations, including the two §1 variants of Theorem 1.1) are proved in Lean 4 with no custom axioms, given eight cited results from the literature (Berezin–Li–Yau, Harrell–Hermi, Peteranderl, Read–Schulz, Laptev–Weidl, Brascamp–Lieb–Luttinger, Nemes, and Salato) and — for Theorems 1.1, 6.1, 7.1, 8.1, and 8.2 — analytic, geometric, and paper-step interfaces passed as explicit theorem parameters (not formalized in Lean, and not custom Lean axioms). Theorem 3.1 (`PolyaHighDim.theorem_3_1`) assumes only Brascamp–Lieb–Luttinger (1974) Theorem 3.4 and no paper-step interfaces. See [`lean/README.md`](lean/README.md) and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv) for the full scope and declaration map.
+Lean 4 source: https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/main/lean (checked with `lake comparator` using `nanoda` 0.4.32). **Partial formalization.** All six main theorems of version 3 of the paper (eight Lean theorem declarations, including the two §1 variants of Theorem 1.1) are proved in Lean 4 with no custom axioms, given eight cited results from the literature (Berezin–Li–Yau, Harrell–Hermi, Peteranderl, Read–Schulz, Laptev–Weidl, Brascamp–Lieb–Luttinger, Nemes, and Salato) and — for Theorems 1.1, 6.1, 7.1, 8.1, and 8.2 — analytic, geometric, and paper-step interfaces passed as explicit theorem parameters (not formalized in Lean, and not custom Lean axioms). Theorem 3.1 (`PolyaHighDim.theorem_3_1`) assumes only Brascamp–Lieb–Luttinger (1974) Theorem 3.4 and no paper-step interfaces. See [`lean/README.md`](lean/README.md) and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv) for the full scope and declaration map.
 
-Theorem numbers as in version 2 of the paper.
+Theorem numbers as in version 3 of the paper.
 
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_polya_initial_ranks_high_dimension/
 
 ## Contents
 
-- `paper/polya_initial_ranks_high_dimension_v2.pdf`: the paper (v2, 24 pages).
-- `paper/polya_initial_ranks_high_dimension_v2.tex`: its LaTeX source.
+- `paper/polya_initial_ranks_high_dimension_v3.pdf`: the paper (v3, 24 pages).
+- `paper/polya_initial_ranks_high_dimension_v3.tex`: its LaTeX source.
 - `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 
