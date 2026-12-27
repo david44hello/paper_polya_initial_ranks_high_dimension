@@ -1,0 +1,132 @@
+version: v0.4
+project:
+  name: >-
+    Sharp rank threshold for random-plane Gaussian rearrangement inequalities
+  description: >-
+    One compared theorem (`PolyaHighDim.theorem_3_1`), formalizing Theorem 3.1 (Section 3) of version 2
+    of the source paper. The abstract states the proper-plane (`1 <= p < d`) rank equivalence, and
+    Section 3 (Theorem 3.1) adds the unrestricted full-dimensional `p = d` companion case. For integers
+    d >= 1, r >= 1, 1 <= p <= d, and a real symmetric positive semidefinite r x r matrix Q
+    (`Q.PosSemidef`), let U subset R^d be an open set of positive finite Lebesgue measure
+    (`IsFiniteVolOpen U`) and B_R be the centered open ball of the same volume (`|B_R| = |U|`). Define
+    J_{p,Q}(U) (`gaussOverlapProb p _ Q U`) as the probability that x + Z_j in U for all 1 <= j <= r,
+    where x is uniform on U, P = O(R^p x {0}) is an independent Haar-random p-plane in R^d, and
+    conditionally on P the displacements Z_1, ..., Z_r are centered jointly Gaussian in P with
+    covariance blocks Q_{ij} I_p. Assuming only `BrascampLiebLuttingerThm34` (the specialization of
+    Brascamp-Lieb-Luttinger 1974 Theorem 3.4 to indicators of finite-volume open sets and independent
+    standard Gaussian vectors; the passage from the general theorem to this specialization is not
+    proved in Lean, and no other step of the paper is assumed), `PolyaHighDim.theorem_3_1` proves
+    both: (a) for every 1 <= p < d, the comparison J_{p,Q}(U) <= J_{p,Q}(B_R) holds for all positive
+    finite-volume open sets U subset R^d if and only if rank Q <= d (establishing sufficiency via the
+    rank-at-most-d factorization Q = A A^T, the random-matrix law identity P G =_law G P, and BLL, and
+    necessity unconditionally via an explicit equal-volume anisotropic ellipsoid and Grassmannian
+    graph-chart lower bound when rank Q > d); and (b) for p = d, J_{d,Q}(U) <= J_{d,Q}(B_R) holds for
+    all positive finite-volume open sets U subset R^d by direct application of BLL without any rank
+    restriction on Q. Only Lean's three standard axioms are used. The paper's spectral Polya and
+    eigenvalue-increment theorems (Theorem 1.1 and its 1.610/1.423 variants, Theorem 6.1, Theorem 7.1,
+    Theorem 8.1, and Theorem 8.2) and supporting lemmas (Lemmas 5.1, 7.2, 7.3, 9.1, 9.2, and 10.1) are
+    omitted because their formalizations currently depend on unproved analytic, geometric, and
+    Brownian-bridge interfaces; those formalizations are not part of this minimal package, which
+    contains only the files for Theorem 3.1.
+  authors: [Dave Goel]
+  license: CC-BY-NC-SA-4.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.FA, math.PR, math.AP]
+  msc2020: [52A40, 60D05, 49Q20, 35P15]
+sources:
+- title: "High-Dimensional Drums of Any Shape Obey Pólya's (1954) Conjecture at Every Tone up to a Superexponential Rank"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25653673
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25653673
+  relationship: formalizes
+  note: >-
+    Preprint, version 2 (doi:10.5281/zenodo.25677791, December 27, 2026). This comparison covers
+    Theorem 3.1 (Section 3; the abstract states the proper-plane 1 <= p < d equivalence and Section 3
+    adds the unrestricted p = d case) via `PolyaHighDim.theorem_3_1`. The paper's spectral Dirichlet
+    eigenvalue theorems (Theorem 1.1 and its 1.610/1.423 variants, Theorem 6.1, Theorem 7.1,
+    Theorem 8.1, and Theorem 8.2) and supporting lemmas (Lemmas 5.1, 7.2, 7.3, 9.1, 9.2, and 10.1)
+    are omitted because their formalizations currently rely on unproved analytic, geometric, and
+    Brownian-bridge interfaces and are not part of this minimal package.
+- title: "A general rearrangement inequality for multiple integrals"
+  authors: [H. J. Brascamp, E. H. Lieb, J. M. Luttinger]
+  id: 10.1016/0022-1236(74)90013-5
+  type: paper
+  location: https://doi.org/10.1016/0022-1236(74)90013-5
+  relationship: other
+  note: >-
+    J. Funct. Anal. 17 (1974), no. 2, 227-237, Theorem 3.4. Passed as the sole explicit typed
+    hypothesis `BrascampLiebLuttingerThm34` of `PolyaHighDim.theorem_3_1`, in the specialization to
+    indicators of a positive finite-volume open set U subset R^d and independent standard Gaussian
+    vectors G_1, ..., G_m in R^d (whose densities are radially symmetric and decreasing); the passage
+    from the general theorem to this specialization is not proved in Lean.
+prover:
+  name: Lean
+  version: v4.37.1
+dependencies:
+- name: mathlib
+  version: v4.37.1
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  axiom_probe: PrintAxioms.lean
+summary:
+  title: >-
+    Sharp rank threshold for random-plane Gaussian rearrangement inequalities (Theorem 3.1)
+  abstract: >-
+    Machine-checked proof of Theorem 3.1 (Section 3) of the source paper from Lean's three standard
+    axioms and the Gaussian-indicator specialization of Brascamp-Lieb-Luttinger (1974) Theorem 3.4:
+    for every d >= 1, r >= 1, and real symmetric PSD r x r matrix Q, the random p-plane finite-sample
+    Gaussian overlap comparison J_{p,Q}(U) <= J_{p,Q}(B_R) holds for all positive finite-volume open
+    sets U subset R^d iff rank Q <= d (for 1 <= p < d, as stated in the paper's abstract), and holds
+    for all such U without rank restriction when p = d (Section 3).
+status:
+  scope: >-
+    Compares `PolyaHighDim.theorem_3_1` alone (Theorem 3.1, Section 3 of version 2 of the source paper),
+    assuming only `BrascampLiebLuttingerThm34` (the specialization of Brascamp, Lieb, and Luttinger
+    1974 Theorem 3.4 to indicators of U and standard Gaussian vectors; the passage from the general
+    theorem to this specialization is not proved in Lean, and no other step of the paper is assumed).
+    The proper-plane forward direction (1 <= p < d, rank Q <= d via Q = A A^T, P G =_law G P, and BLL),
+    the unrestricted full-dimensional forward direction (p = d directly from BLL), and the
+    anisotropic-ellipsoid Grassmannian graph-chart converse (1 <= p < d < rank Q, proved without BLL)
+    are all proved in `PolyaHighDim/Proofs/GaussianRearrangement.lean`. The paper's spectral theorems
+    (Theorems 1.1, 6.1, 7.1, 8.1, and 8.2) and supporting lemmas (Lemmas 5.1, 7.2, 7.3, 9.1, 9.2, and
+    10.1) are omitted because their formalizations currently rely on unproved analytic, geometric, and
+    Brownian-bridge interfaces and are not part of this minimal package.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Exact statement of Theorem 3.1 for all d >= 1, r >= 1, real symmetric positive semidefinite r x r
+    matrices Q (`Q.PosSemidef`), 1 <= p < d (both directions of the iff) and p = d. Uses the concrete
+    normalized Haar probability measure `haarProbOd d` on `O(d)` and spectral square root `psdSqrt Q`.
+    External input `BrascampLiebLuttingerThm34` (in the Gaussian-indicator specialization) is passed
+    explicitly as a theorem parameter rather than declared as a Lean axiom, and also sits in the
+    signature over the "only if" half (which the proof in GaussianRearrangement.lean establishes
+    unconditionally without calling `hBLL`).
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: PolyaHighDim
+  statements:
+  - source: "Theorem 3.1 (Section 3): for d >= 1, r >= 1, and real symmetric PSD r x r matrix Q, J_{p,Q}(U) <= J_{p,Q}(B_R) holds for all positive finite-volume open sets U in R^d iff rank Q <= d (1 <= p < d, as in the abstract), and holds for all such U when p = d (Section 3), given the Gaussian-indicator specialization of Brascamp-Lieb-Luttinger (1974) Theorem 3.4."
+    lean: PolyaHighDim.theorem_3_1
+    module: RegistryChallenge
+    status: proved

@@ -1,0 +1,29 @@
+# How to Read the Proof (Theorem 3.1)
+
+This package compares **`PolyaHighDim.theorem_3_1`** alone — Theorem 3.1 (Section 3) of version 2 of *High-Dimensional Drums of Any Shape Obey Pólya's (1954) Conjecture at Every Tone up to a Superexponential Rank*. The paper's abstract states the proper-plane (`1 ≤ p < d`) rank equivalence, and Section 3 (Theorem 3.1) adds the unrestricted full-dimensional `p = d` companion case.
+
+The comments above the compared theorems name all hypotheses. All other comments of the library, also those at the head of a file, are short descriptions. They do not always repeat each hypothesis. What is proved is the Lean statement below the comment.
+
+## File Layout and Definitions
+
+- [`PolyaHighDim/Defs/Core.lean`](PolyaHighDim/Defs/Core.lean) and [`RegistryChallenge.lean`](RegistryChallenge.lean): share byte-identical declarations in exact order for Euclidean space `Euc d`, real-valued volume `vol` (`(volume U).toReal`, matching Lebesgue measure on finite-measure sets), unit ball volume `unitBallVol`, positive finite-volume open sets `IsFiniteVolOpen`, volume radius `volRadius`, centered open ball `equalVolBall` (matching `|B_R| = |U|` on finite-volume sets in dimension `d ≥ 1`), real orthogonal group `OrthGroup d` (`O(d)`) with topological group, compactness (via `orthGroup_entry_abs_le_one`), and Borel instances, concrete normalized Haar probability measure `haarProbOd d`, orthogonal action `actOrth`, spectral square root `psdSqrt Q`, coordinate embedding `embedFirst`, Gaussian matrix measure `stdGaussMat`, linear combination `matVecApply`, the finite-sample Gaussian overlap functional `gaussOverlapProb` (`J_{p,Q}(U)`, matching the uniform-point / covariance-`Q_{ij} I_p` probability interpretation whenever `1 ≤ d`, `IsFiniteVolOpen U`, and `Q.PosSemidef`), and the sole external hypothesis `BrascampLiebLuttingerThm34` (Brascamp, Lieb, and Luttinger 1974, Theorem 3.4, *J. Funct. Anal.* 17, 227–237). `Core.lean` appends only the four proof helpers used by `GaussianRearrangement.lean` (`dilateSet`, `haarProbOd_isProb`, `unitBallVol_pos`, `unitBall_isBoundedPosOpen_and_nontrivial`) and the witness `psdSqrt_zero`.
+- [`PolyaHighDim/Inputs/Published.lean`](PolyaHighDim/Inputs/Published.lean): re-exports `BrascampLiebLuttingerThm34` from `PolyaHighDim.Defs.Core`.
+- [`PolyaHighDim/Proofs/GaussianRearrangement.lean`](PolyaHighDim/Proofs/GaussianRearrangement.lean): complete proof of `PolyaHighDim.theorem_3_1_proof`.
+- [`PolyaHighDim/Paper/Statements.lean`](PolyaHighDim/Paper/Statements.lean): wires `PolyaHighDim.theorem_3_1` directly to `theorem_3_1_proof`.
+- [`RegistrySolution.lean`](RegistrySolution.lean), [`comparator.json`](comparator.json), [`PrintAxioms.lean`](PrintAxioms.lean), [`scripts/check.sh`](scripts/check.sh), and [`scripts/audit.py`](scripts/audit.py): solution wrapper, comparator configuration, axiom probe, and verification scripts.
+
+## Proof Architecture (`PolyaHighDim/Proofs/GaussianRearrangement.lean`)
+
+1. **Proper-plane forward direction (`1 ≤ p < d`, `Q.rank ≤ d`):** factors the symmetric PSD matrix `Q = A Aᵀ` with `A ∈ ℝ^{r × d}` using the spectral decomposition and `Q.rank ≤ d`, proves the distributional matrix identity `P G =_law G P` for a Haar-random orthogonal projection `P` of rank `p` and an i.i.d. standard Gaussian matrix `G` using left/right `O(d)`-invariance, SVD, and transposition, conditions on `P`, applies `BrascampLiebLuttingerThm34`, and integrates back over `O(d)`.
+2. **Full-dimensional forward direction (`p = d`, arbitrary `Q.PosSemidef` with no rank bound on `Q`):** uses `O(d)`-invariance of the `r`-column standard Gaussian matrix `W` to eliminate the Haar rotation `O` and applies `BrascampLiebLuttingerThm34` directly with coefficient matrix `C = psdSqrt Q` (`m = r`).
+3. **Proper-plane converse (`1 ≤ p < d < Q.rank`):** constructs an equal-volume anisotropic ellipsoid `E` with `p` long semiaxes `L` and `d - p` short semiaxes `b = L^{-p/(d-p)}`, proves a Grassmannian graph-chart lower bound `c (b / L)^{p (d - p)}` on aligned `p`-planes, proves a uniform upper bound `σ^{p · Q.rank} J_{p, σ² Q}(B_1) ≤ C₁` for all `σ > 0` alongside a lower bound on `E`, chooses `L` sufficiently large and then `σ = max(1, c₁ L)` so that `σ^{p · Q.rank} J_{p, σ² Q}(E) ≥ c₂ L^{p (Q.rank - d)} > C₁ ≥ σ^{p · Q.rank} J_{p, σ² Q}(B_1)`, and rescales `E` by `σ⁻¹` via `dilateSet` to exhibit a finite-volume open set `U` violating `J_{p,Q}(U) ≤ J_{p,Q}(B_R)`.
+
+## Scope & Omissions
+
+- The hypothesis `BrascampLiebLuttingerThm34` is the specialization of Brascamp, Lieb, and Luttinger (1974) Theorem 3.4 to indicators of a finite-volume open set `U` and independent standard Gaussian vectors (the passage from the general theorem to this specialization is not proved in Lean); no other step of the paper is assumed.
+- The paper's spectral Dirichlet eigenvalue theorems (Theorem 1.1 and its `1.610`/`1.423` variants, Theorem 6.1, Theorem 7.1, Theorem 8.1, and Theorem 8.2) and supporting lemmas (Lemmas 5.1, 7.2, 7.3, 9.1, 9.2, and 10.1) are omitted from this comparison because their formalizations currently rely on unproved analytic, geometric, and Brownian-bridge interfaces. Those formalizations are not part of this minimal package, which contains only the files for Theorem 3.1.
+
+## Independent Checkers
+
+- **Lean 4 kernel (`v4.37.1`):** checks every definition and proof term in this minimal package, confirming that `PolyaHighDim.theorem_3_1` depends only on Lean's three standard axioms.
+- **`lake comparator` (standard mode with `nanoda`, and `--paranoid` mode):** independently checks that `RegistrySolution` proves the exact declaration `PolyaHighDim.theorem_3_1` stated in `RegistryChallenge` (which imports only Mathlib) using only permitted axioms, with `--paranoid` additionally running Lean's paranoid kernel, `lean4lean`, `nanoda`, `con-leche`, and `con-ron`.
