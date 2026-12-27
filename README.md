@@ -10,10 +10,19 @@
 
 Pólya conjectured in 1954 that every Dirichlet eigenvalue of a domain in R^d is at least the value that Weyl's law predicts from its rank and the volume of the domain. We prove this with strict inequality for every open set of finite positive volume and every rank up to (1.825√d)^d, when d exceeds a threshold independent of the set. The proof uses operator-valued Lieb–Thirring inequalities and monotonicity of normalized Riesz means to reduce the count to heat traces on random sections, and samples a Brownian bridge at finitely many times. For 1 ≤ p < d, move a uniformly random point of U by finitely many centered jointly Gaussian displacements in a uniformly random p-plane, with covariance blocks Q_ij I_p in orthonormal coordinates, where plane and displacements are chosen independently of the point. The probability that all moved points lie in U is at most that for the equal-volume ball, for every open U of finite positive volume, if and only if rank Q ≤ d. In large dimensions, combining the general bound with Neumann cuts in four directions gives the range (cd)^d for bounded convex domains, with an absolute constant c > 0, and (c√(dm))^d for bounded open sets whose parallel sections of dimension 1 ≤ m < d are convex or empty almost everywhere. We also study the infimum of the volumes of open sets with at least j eigenvalues not exceeding one. Pólya's conjecture bounds it below by (2π)^d j/ω_d, where ω_d is the volume of the unit ball. In every dimension d ≥ 2 we prove that it increases from j to j+1 by at least c_d j^(−(d−1)/2), where c_d > 0 depends only on d. Hence at fixed volume the infimum of the (j+1)st eigenvalue is strictly larger than that of the jth. We assume neither existence nor regularity of optimal sets.
 
+## Lean 4 Verification
+
+Lean 4 source: https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/main/lean (checked with `lake comparator` using `nanoda` 0.4.32). **Partial formalization.** All six main theorems of version 2 of the paper (eight Lean theorem declarations, including the two §1 variants of Theorem 1.1) are proved in Lean 4 with no custom axioms, given eight cited results from the literature (Berezin–Li–Yau, Harrell–Hermi, Peteranderl, Read–Schulz, Laptev–Weidl, Brascamp–Lieb–Luttinger, Nemes, and Salato) and — for Theorems 1.1, 6.1, 7.1, 8.1, and 8.2 — analytic, geometric, and paper-step interfaces passed as explicit theorem parameters (not formalized in Lean, and not custom Lean axioms). Theorem 3.1 (`PolyaHighDim.theorem_3_1`) assumes only Brascamp–Lieb–Luttinger (1974) Theorem 3.4 and no paper-step interfaces. See [`lean/README.md`](lean/README.md) and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv) for the full scope and declaration map.
+
+Theorem numbers as in version 2 of the paper.
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_polya_initial_ranks_high_dimension/
+
 ## Contents
 
 - `paper/polya_initial_ranks_high_dimension_v2.pdf`: the paper (v2, 24 pages).
 - `paper/polya_initial_ranks_high_dimension_v2.tex`: its LaTeX source.
+- `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 
 Earlier versions remain available at their tags.
@@ -21,6 +30,7 @@ Earlier versions remain available at their tags.
 ## License
 
 - The paper (`paper/`): Copyright (C) Dave Goel 2026–now. All rights reserved.
+- The Lean 4 files and the documentation of this repository: Copyright (C) Dave Goel 2026–now. All rights reserved.
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs
