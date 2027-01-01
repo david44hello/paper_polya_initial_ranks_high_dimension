@@ -1,27 +1,29 @@
-# High-Dimensional Drums of Any Shape Obey Pólya's (1954) Conjecture at Every Tone up to a Superexponential Rank
+# Gaps Between Optimal Dirichlet Eigenvalues Decay at Most Polynomially in Every Dimension
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Version:** `v3` (2026-12-27)  
+**Version:** `v4` (2027-01-01)  
 **Permanent record:** https://mathpreprints.org/LTHJV.NZZDV  
-**Preprint (Zenodo, v3):** https://doi.org/10.5281/zenodo.25688167  
-**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25653673
+**Preprint (Zenodo, v4):** https://doi.org/10.5281/zenodo.25859032  
+**All versions (Zenodo):** https://doi.org/10.5281/zenodo.25653673  
+**Hexagon Math:** https://hexagonmath.org/2612.09361
 
 ## Abstract
 
-Pólya conjectured in 1954 that every Dirichlet eigenvalue of a domain in R^d is at least the value that Weyl's law predicts from its rank and the volume of the domain. We prove this with strict inequality for every open set of finite positive volume and every rank up to (1.825√d)^d, when d exceeds a threshold independent of the set. The proof uses operator-valued Lieb–Thirring inequalities and monotonicity of normalized Riesz means to reduce the count to heat traces on random sections, and samples a Brownian bridge at finitely many times. For 1 ≤ p < d, move a uniformly random point of U by finitely many centered jointly Gaussian displacements in a uniformly random p-plane, with covariance blocks Q_ij I_p in orthonormal coordinates, where plane and displacements are chosen independently of the point. The probability that all moved points lie in U is at most that for the equal-volume ball, for every open U of finite positive volume, if and only if rank Q ≤ d. In large dimensions, combining the general bound with Neumann cuts in four directions gives the range (cd)^d for bounded convex domains, with an absolute constant c > 0, and (c√(dm))^d for bounded open sets whose parallel sections of dimension 1 ≤ m < d are convex or empty almost everywhere. We also study the infimum of the volumes of open sets with at least j eigenvalues not exceeding one. Pólya's conjecture bounds it below by (2π)^d j/ω_d, where ω_d is the volume of the unit ball. In every dimension d ≥ 2 we prove that it increases from j to j+1 by at least c_d j^(−(d−1)/2), where c_d > 0 depends only on d. Hence at fixed volume the infimum of the (j+1)st eigenvalue is strictly larger than that of the jth. We assume neither existence nor regularity of optimal sets.
+Among the open sets of given volume in ℝ^d, d ≥ 2, how small can the jth Dirichlet eigenvalue be? The best sets are known only for j ≤ 2, and we know of no earlier lower bound, in terms of j, for the gap between two consecutive optimal values. We prove that these gaps decay at most polynomially in j, in every dimension. In terms of volume, we prove that m_(j+1) − m_j ≥ c_d j^(−(d−1)/2), where c_d > 0 depends only on d, and m_j is the infimum of the volumes of the open sets that have at least j Dirichlet eigenvalues in [0,1]. The proof uses neither existence nor regularity of optimal sets. We also prove a sharp rearrangement theorem. A random point of an open set is moved by finitely many centered jointly Gaussian vectors, which are isotropic in a common random plane of positive dimension less than d. If the matrix of covariances between the vectors has rank at most d, then among all open sets of the same volume the ball has the greatest probability of containing all moved points. For every matrix of higher rank, this fails for some volume. In all sufficiently high dimensions, the theorem gives another proof of Pólya's inequality for the ranks up to (1.825√d)^d, and an explicit upper bound for the number of low eigenvalues.
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/main/lean (checked with `lake comparator` using `nanoda` 0.4.32). **Partial formalization.** All six main theorems of version 3 of the paper (eight Lean theorem declarations, including the two §1 variants of Theorem 1.1) are proved in Lean 4 with no custom axioms, given eight cited results from the literature (Berezin–Li–Yau, Harrell–Hermi, Peteranderl, Read–Schulz, Laptev–Weidl, Brascamp–Lieb–Luttinger, Nemes, and Salato) and — for Theorems 1.1, 6.1, 7.1, 8.1, and 8.2 — analytic, geometric, and paper-step interfaces passed as explicit theorem parameters (not formalized in Lean, and not custom Lean axioms). Theorem 3.1 (`PolyaHighDim.theorem_3_1`) assumes only Brascamp–Lieb–Luttinger (1974) Theorem 3.4 and no paper-step interfaces. See [`lean/README.md`](lean/README.md) and [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv) for the full scope and declaration map.
+Lean 4 source: https://github.com/david44hello/paper_polya_initial_ranks_high_dimension/tree/main/lean (checked with Lean 4 and nanoda; statements compared with lake comparator). Partial formalization, built against version 2 of the paper and unchanged since then. Its eight theorem declarations are Theorems 1.1, 1.2, 1.3, 1.5, 8.2 and 8.3 of version 4 and two variants of Theorem 1.5 with the smaller constants 1.610 and 1.423 (Table 1). They are proved with no custom axioms, given cited results from the literature and, except for Theorem 1.3, steps of this paper's own proof as explicit hypotheses. Theorem 1.3 (PolyaHighDim.theorem_3_1) assumes only Theorem 3.4 of Brascamp, Lieb and Luttinger (1974). For Theorems 1.1, 1.2, 1.5, 8.2 and 8.3, those own-paper steps are not proved in Lean; for the gap theorems 1.1 and 1.2 they are the central steps of Sections 4 to 6. Theorem 1.4 and Remark 3.1 of version 4 have no Lean statement. The Lean names keep the numbers of version 2: theorem_8_1 is Theorem 1.1, theorem_8_2 is Theorem 1.2, theorem_3_1 is Theorem 1.3, theorem_1_1 is Theorem 1.5, theorem_6_1 is Theorem 8.2, and theorem_7_1 is Theorem 8.3. See lean/README.md and lean/CLAIM_MAP.tsv for the full list.
 
-Theorem numbers as in version 3 of the paper.
+Theorem numbers as in version 4 of the paper.
 
 Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_polya_initial_ranks_high_dimension/
 
 ## Contents
 
-- `paper/polya_initial_ranks_high_dimension_v3.pdf`: the paper (v3, 24 pages).
-- `paper/polya_initial_ranks_high_dimension_v3.tex`: its LaTeX source.
+- `paper/polya_initial_ranks_high_dimension_v4.pdf`: the paper (v4, 31 pages).
+- `paper/polya_initial_ranks_high_dimension_v4.tex`: its LaTeX source.
+- `paper/fig_gap.pdf, paper/fig_threshold.pdf, paper/fig_count.pdf, paper/fig_sketch.pdf`: the figures.
 - `lean/`: the Lean 4 formalization.
 - `SHA256SUMS`: checksums of the files.
 

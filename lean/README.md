@@ -12,9 +12,22 @@ All six main theorems of version 2 of the paper (eight Lean theorem declarations
 Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_polya_initial_ranks_high_dimension/
 <!-- LIVE-LINKS-END -->
 
-# High-Dimensional Drums of Any Shape Obey Pólya's (1954) Conjecture at Every Tone up to a Superexponential Rank
+# Gaps Between Optimal Dirichlet Eigenvalues Decay at Most Polynomially in Every Dimension
 
 Theorem numbers as in version 2 of the paper.
+
+Section numbers below and the Lean names also follow version 2. Version 4 has a new title and a new order:
+
+| Lean name | Versions 2 and 3 | Version 4 |
+| --- | --- | --- |
+| `theorem_8_1` | Theorem 8.1 | Theorem 1.1 |
+| `theorem_8_2` | Theorem 8.2 | Theorem 1.2 |
+| `theorem_3_1` | Theorem 3.1 | Theorem 1.3 |
+| `theorem_1_1` and its two variants | Theorem 1.1 | Theorem 1.5 |
+| `theorem_6_1` | Theorem 6.1 | Theorem 8.2 |
+| `theorem_7_1` | Theorem 7.1 | Theorem 8.3 |
+
+Theorem 1.3 of version 4 is proved from one cited theorem alone. For Theorems 1.1 and 1.2 of version 4, central steps of the paper's own proof (its Sections 4 to 6) are assumed here and not yet proved in Lean, see `TwoPhaseSobolevStandard` below. Theorem 1.4 and Remark 3.1 of version 4 have no Lean statement; relative to version 4 this formalization is partial.
 
 The paper's link is on the [front page of this repository](https://github.com/david44hello/paper_polya_initial_ranks_high_dimension).
 
@@ -66,7 +79,7 @@ Install Lean 4 via [`elan`](https://github.com/leanprover/elan) using the toolch
 
 Expected final output: `PASS Build, source scan and mapped declaration audit.`, followed by the declaration checks and axiom reports showing only Lean's three standard axioms for all eight declarations.
 
-To run the independent statement comparator (standard mode with `nanoda`, and `--paranoid` mode running Lean's paranoid kernel, `lean4lean`, `nanoda`, `con-leche`, `con-ron`, and Lean's default kernel):
+To run the independent statement comparator (standard mode with `nanoda`, and `--paranoid` mode):
 
 ```bash
 export PATH="$(lean --print-prefix)/bin:$PATH"
