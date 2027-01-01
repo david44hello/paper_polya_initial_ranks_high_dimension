@@ -911,15 +911,14 @@ private theorem rieszMean_exhaustion_tendsto (hBLY : BerezinLiYau)
 /-- Master sliced Theorem 1.1 engine: given a slicing sequence `kSeq` with admissible constant
 `A > 0`, `a > 0`, `b > 0` satisfying `A * e * H_Airy(a) < 1` and `b < e / a`, proves strict
 Dirichlet Pólya for all `1 ≤ n ≤ (b √d)^d` on all finite-volume open sets in sufficiently large `d`. -/
-private theorem theorem_1_1_sliced_engine
-    (M : OpValuedLTModel)
+theorem theorem_1_1_sliced_engine
     (hBLY : BerezinLiYau) (hHH : HarrellHermiThm21) (hBLL : BrascampLiebLuttingerThm34)
     (hHeat : SectionalHeatBridgeStandard) (hBB : BrownianBridgeAiryStandard)
     {A a b : ℝ} (hA : 0 < A) (ha : 0 < a) (hb : 0 < b)
     (hCHlt : A * Real.exp 1 * airyBridgeSum a < 1)
     (hblt : b < Real.exp 1 / a)
     (kSeq : ℕ → ℕ)
-    (hk_bounds : ∃ d_k : ℕ, ∀ d : ℕ, d_k ≤ d → 2 ≤ kSeq d ∧ kSeq d < d ∧ AdmissibleLTConst M (kSeq d) A)
+    (hk_bounds : ∃ d_k : ℕ, ∀ d : ℕ, d_k ≤ d → 2 ≤ kSeq d ∧ kSeq d < d ∧ SectionalEstimate (kSeq d) A)
     (hk_zero : Tendsto (fun d : ℕ => (kSeq d : ℝ) / (d : ℝ)) atTop (nhds 0)) :
     ∃ d0 : ℕ, 2 ≤ d0 ∧ ∀ d : ℕ, d0 ≤ d →
       ∀ (U : Set (Euc d)), IsFiniteVolOpen U →
@@ -1048,7 +1047,7 @@ private theorem theorem_1_1_sliced_engine
                     (matVecApply (psdSqrt ((2 * t) • bridgeCovMatrix s)) W j)) ∈ U
                 then (1 : ℝ) else 0) ∂(stdGaussMat r (pSeq d)) := by
       intro O
-      have h1 := rieszMean_one_le_sliced_heat_trace M hBLY hHH hpk hp1 hk_info.1 hA hk_info.2.2 O hUm_bpo hEn_pos hd2
+      have h1 := rieszMean_one_le_sectional_heat_trace hBLY hHH hpk hp1 hk_info.1 hA hk_info.2.2 O hUm_bpo hEn_pos hd2
       have h2 := hHeat.sectional_heat_le_bridge_prob hpk hp1 hr1 O Um hUm_bpo ht_pos s hs hmono
       have h3 := bridge_integral_mono_set (le_of_lt hpd_lt) ((2 * t) • bridgeCovMatrix s) O hU hUm_open Set.inter_subset_left
       exact le_trans h1 (mul_le_mul_of_nonneg_left (le_trans h2 h3) hCd_nn)
@@ -1128,13 +1127,13 @@ theorem theorem_1_1_proof
   obtain ⟨k0, hk0⟩ := hPet
   have h1825 : (1.825 : ℝ) = 1825 / 1000 := by norm_num
   rw [h1825]
-  refine theorem_1_1_sliced_engine M hBLY hHH hBLL hHeat hBB one_pos (by norm_num) (by norm_num)
+  refine theorem_1_1_sliced_engine hBLY hHH hBLL hHeat hBB one_pos (by norm_num) (by norm_num)
     (by simpa using hCHlt) hblt (fun d => Nat.sqrt d) ?_ ?_
   · refine ⟨max 5 ((max k0 2) ^ 2 + 1), fun d hd => ?_⟩
     have hge : max k0 2 ≤ Nat.sqrt d := (Nat.le_sqrt).mpr (by
       have hsq : (max k0 2) ^ 2 ≤ d := by omega
       simpa [sq] using hsq)
-    exact ⟨le_trans (le_max_right _ _) hge, Nat.sqrt_lt_self (by omega), hk0 _ (le_trans (le_max_left _ _) hge)⟩
+    exact ⟨le_trans (le_max_right _ _) hge, Nat.sqrt_lt_self (by omega), sectional_of_model (by omega) (hk0 _ (le_trans (le_max_left _ _) hge))⟩
   · refine squeeze_zero_norm' (a := fun d : ℕ => (Real.sqrt (d : ℝ))⁻¹) ?_ ?_
     · filter_upwards [Filter.eventually_ge_atTop 1] with d hd
       rw [Real.norm_of_nonneg (by positivity)]
@@ -1166,8 +1165,8 @@ theorem theorem_1_1_rs_lw_proof
   have hCH' : (2 / Real.sqrt 3) * Real.exp 1 * airyBridgeSum (16882 / 10000 : ℝ) < 1 := by
     have : (2 / Real.sqrt 3) * Real.exp 1 = 2 * Real.exp 1 / Real.sqrt 3 := by ring
     rwa [this]
-  refine theorem_1_1_sliced_engine M hBLY hHH hBLL hHeat hBB (by positivity) (by norm_num) (by norm_num)
-    hCH' hblt (fun _ => 2) ⟨3, fun d hd => ⟨le_refl 2, by omega, hLT 2 (by omega)⟩⟩ ?_
+  refine theorem_1_1_sliced_engine hBLY hHH hBLL hHeat hBB (by positivity) (by norm_num) (by norm_num)
+    hCH' hblt (fun _ => 2) ⟨3, fun d hd => ⟨le_refl 2, by omega, sectional_of_model (by omega) (hLT 2 (by omega))⟩⟩ ?_
   simpa [div_eq_mul_inv] using (tendsto_const_nhds (x := (2 : ℝ))).mul
     (tendsto_inv_atTop_zero.comp tendsto_natCast_atTop_atTop)
 

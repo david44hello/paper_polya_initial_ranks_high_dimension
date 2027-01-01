@@ -20,6 +20,8 @@ FORBIDDEN = re.compile(
 )
 CHALLENGE = "RegistryChallenge.lean"
 OPEN_GOAL = re.compile(r":= by sorry$", re.MULTILINE)
+LEXEME = re.compile(r'''--[^\n]*|/-|'(?:\\.|[^'\\\n])'|"(?:\\.|[^"\\])*"''', re.DOTALL)
+DELIMITER = re.compile(r"/-|-/")
 IDENT = r"[^\W\d][\w']*"
 NAME = re.compile(rf"{IDENT}(?:\.{IDENT})*")
 REPORT = re.compile(
@@ -32,6 +34,28 @@ def fail_walk(error):
     raise error
 
 
+def comment_end(source, start):
+    """Lean block comments nest, even in documentation."""
+    depth = 1
+    for match in DELIMITER.finditer(source, start):
+        depth += 1 if match.group() == "/-" else -1
+        if not depth:
+            return match.end()
+    raise ValueError("Unterminated block comment")
+
+
+def lean_code(source):
+    """Mask comments and string/character literals, preserving line numbers and token breaks."""
+    chunks = []
+    start = 0
+    while match := LEXEME.search(source, start):
+        chunks.append(source[start:match.start()])
+        start = comment_end(source, match.end()) if match.group() == "/-" else match.end()
+        chunks.append(" " + "\n" * source.count("\n", match.start(), start))
+    chunks.append(source[start:])
+    return "".join(chunks)
+
+
 def without_open_goals(source, expected):
     """Remove the open goals of the challenge. There must be exactly one for each compared theorem."""
     found = len(OPEN_GOAL.findall(source))
@@ -41,7 +65,7 @@ def without_open_goals(source, expected):
 
 
 def scan_sources():
-    """Scan local Lean files, including comments, strings and hidden files."""
+    """Scan Lean code throughout the project, including vendored sources."""
     violations = []
     for folder, dirs, files in os.walk(ROOT, onerror=fail_walk):
         dirs[:] = sorted(d for d in dirs if d not in {".git", ".lake", "versions"})
@@ -50,12 +74,10 @@ def scan_sources():
                 continue
             path = Path(folder) / filename
             rel = path.relative_to(ROOT).as_posix()
-            source = path.read_text(encoding="utf-8")
+            source = lean_code(path.read_text(encoding="utf-8"))
             if rel == CHALLENGE:
                 names = json.loads((ROOT / "comparator.json").read_text(encoding="utf-8"))["theorem_names"]
                 source = without_open_goals(source, len(names))
-            if rel == "PrintAxioms.lean":
-                continue
             for match in FORBIDDEN.finditer(source):
                 line = source.count("\n", 0, match.start()) + 1
                 violations.append(f"{rel}:{line}: {match.group()}")
@@ -87,32 +109,17 @@ def read_claims():
                     raise ValueError(f"CLAIM_MAP.tsv:{rows.line_num}: invalid declaration {name!r}")
                 locations.setdefault(name, set()).add(rows.line_num)
             mapped += 1
-    if not locations:
-        raise ValueError("CLAIM_MAP.tsv contains no mapped declarations")
+    compared = json.loads((ROOT / "comparator.json").read_text(encoding="utf-8"))["theorem_names"]
+    if (not compared or unmapped or mapped != len(compared) or list(locations) != compared
+            or any(len(rows) != 1 for rows in locations.values())):
+        raise ValueError("CLAIM_MAP.tsv must list each compared theorem once, in comparison order")
     return locations, mapped, unmapped
 
 
-def library_modules():
-    sources = sorted((ROOT / "PolyaHighDim").rglob("*.lean"))
-    if not sources or not (ROOT / "PolyaHighDim.lean").is_file():
-        raise ValueError("Missing PolyaHighDim library sources")
-    modules = ["PolyaHighDim"]
-    for path in sources:
-        module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
-        if not NAME.fullmatch(module):
-            raise ValueError(f"Invalid module name for {path.relative_to(ROOT)}")
-        modules.append(module)
-    return modules
-
-
 def probe(names):
-    modules = library_modules()
-    targets = ["+" + module for module in modules]
-    subprocess.run(["lake", "--no-cache", "build", *targets], cwd=ROOT, stdout=sys.stderr, check=True)
-    query = "".join(f"import {module}\n" for module in modules)
-    query += "".join(f"#print axioms {name}\n" for name in names)
-    run = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
-                         input=query, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+    subprocess.run(["lake", "--no-cache", "build"], cwd=ROOT, stdout=sys.stderr, check=True)
+    run = subprocess.run(["lake", "env", "lean", "PrintAxioms.lean"], cwd=ROOT,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                          encoding="utf-8")
     if run.returncode:
         sys.stderr.write(run.stdout)
@@ -153,6 +160,13 @@ def markdown(reports, locations, mapped, unmapped):
 
 
 def self_test():
+    sample = '-- admit\n/- " /- sorry -/ axiom -/\n#check "a \\" sorry /-"\n'
+    masked = lean_code(sample + "example : True := by /- ... -/ sorry\n")
+    hits = list(FORBIDDEN.finditer(masked))
+    if len(hits) != 1 or hits[0].group() != "sorry" or masked.count("\n", 0, hits[0].start()) != 3:
+        raise ValueError("Comment, literal or line-number handling failed")
+    if not FORBIDDEN.search(lean_code("by decide /- gap -/ +native")):
+        raise ValueError("Missed a forbidden command split by a comment")
     names = ["PolyaHighDim.demo"]
     probe_text = "'PolyaHighDim.demo' depends on axioms: [propext,\n Quot.sound]"
     if parse_reports(names, probe_text) != {names[0]: ["Quot.sound", "propext"]}:
@@ -164,7 +178,7 @@ def self_test():
             continue
         raise ValueError("Accepted an invalid report")
     goal = "theorem demo : True := by sorry\n"
-    if FORBIDDEN.search(without_open_goals(goal, 1)) or not FORBIDDEN.search(without_open_goals(goal + "-- axiom", 1)):
+    if FORBIDDEN.search(without_open_goals(goal, 1)) or not FORBIDDEN.search(without_open_goals(goal + "axiom bad : True", 1)):
         raise ValueError("Challenge scan failed")
     try:
         without_open_goals(goal + goal, 1)

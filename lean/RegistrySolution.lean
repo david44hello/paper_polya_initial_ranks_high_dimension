@@ -1,11 +1,11 @@
 -- Copyright (C) Dave Goel 2026--now. See LICENSE.
 module
 
-public import PolyaHighDim
+public import PolyaHighDim.Paper.Current
 
 /-!
 # Solution Module
 
-The library `PolyaHighDim` proves all eight compared theorems of `RegistryChallenge.lean`
-under the same names.
+This module exports the eight `PolyaHighDim.V3` theorems compared with
+`RegistryChallenge.lean`. Each has the hypotheses listed in `CLAIM_MAP.tsv`.
 -/

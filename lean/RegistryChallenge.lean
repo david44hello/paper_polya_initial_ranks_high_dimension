@@ -20,7 +20,9 @@ public import Mathlib.MeasureTheory.Measure.Haar.Unique
 public import Mathlib.MeasureTheory.Measure.Lebesgue.Basic
 public import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
 public import Mathlib.Order.LiminfLimsup
+public import Mathlib.MeasureTheory.Integral.Bochner.Set
 public import Mathlib.Probability.Distributions.Gaussian.Real
+public import Mathlib.Probability.HasLaw
 public import Mathlib.Topology.Algebra.InfiniteSum.Defs
 public import Mathlib.Topology.Algebra.Monoid
 public import Mathlib.Topology.Algebra.Support
@@ -335,7 +337,7 @@ def airyBridgeSum (a : ℝ) : ℝ :=
 
 /-! ## Published External Inputs -/
 
-/-! ## 1. Berezin–Li–Yau (1972/1983) and Harrell–Hermi (2007) -/
+/-! ## Berezin–Li–Yau (1972/1983) and Harrell–Hermi (2007) -/
 
 /-- **Cited Input — Berezin (1972) and Li–Yau (1983)** (cited in §1 and §6):
 For every `d ≥ 1`, `γ ≥ 1`, open set `U ⊂ ℝ^d` of positive finite volume, and `z > 0`,
@@ -353,68 +355,7 @@ def HarrellHermiThm21 : Prop :=
     ∀ {S : Set (Euc p)}, IsBoundedPosOpen S →
       MonotoneOn (normRieszMean q S) (Set.Ioi 0)
 
-/-! ## 2. Operator-valued Lieb–Thirring interface (§2.1) -/
-
-/-- Orthogonal coordinate pairing `(x, y) ∈ ℝ^p × ℝ^k ↦ ℝ^d` when `p + k = d`. -/
-def pairCoord {d p k : ℕ} (hpk : p + k = d) (x : Euc p) (y : Euc k) : Euc d :=
-  WithLp.toLp 2 (fun i : Fin d =>
-    if h : i.1 < p then x ⟨i.1, h⟩
-    else y ⟨i.1 - p, Nat.sub_lt_left_of_lt_add (Nat.le_of_not_lt h) (hpk ▸ i.2)⟩)
-
-/-- Affine `p`-dimensional slice `S_y = {x ∈ ℝ^p : O(x, y) ∈ U}` along orthogonal splitting `O ∈ O(d)`. -/
-def affineSlice {d p k : ℕ} (hpk : p + k = d) (O : OrthGroup d) (U : Set (Euc d))
-    (y : Euc k) : Set (Euc p) :=
-  {x : Euc p | actOrth O (pairCoord hpk x y) ∈ U}
-
-/-- Abstract interface for operator-valued Schrödinger Riesz means `Tr(-Δ_k ⊗ I - V)_-^γ` on
-`L²(ℝ^k; H)` for bounded strongly measurable nonnegative compact operator potentials `V` of
-bounded support, together with the variational slicing and dimensional-splitting reductions. -/
-structure OpValuedLTModel where
-  Potential : ℕ → Type
-  momentIntegral : ∀ {k : ℕ}, ℝ → Potential k → ℝ
-  negRieszTrace : ∀ {k : ℕ}, ℝ → Potential k → ℝ
-  splitFirstCoord : ∀ {k : ℕ}, 2 ≤ k → Potential k → Potential 1
-  split_variational_le : ∀ {k : ℕ} (hk : 2 ≤ k) (V : Potential k),
-    negRieszTrace 1 V ≤ negRieszTrace 1 (splitFirstCoord hk V)
-  split_moment_eq_slice_trace : ∀ {k : ℕ} (hk : 2 ≤ k) (V : Potential k),
-    ∃ (slicePot : ℝ → Potential (k - 1)),
-      momentIntegral 1 (splitFirstCoord hk V) = ∫ s : ℝ, negRieszTrace (3 / 2) (slicePot s) ∧
-      (∫ s : ℝ, momentIntegral (3 / 2) (slicePot s)) = momentIntegral 1 V ∧
-      Integrable (fun s : ℝ => momentIntegral (3 / 2) (slicePot s)) ∧
-      Integrable (fun s : ℝ => negRieszTrace (3 / 2) (slicePot s))
-  sectionPotential : ∀ {d p k : ℕ}, p + k = d → 1 ≤ p → 1 ≤ k →
-    OrthGroup d → Set (Euc d) → ℝ → Potential k
-  section_variational_le : ∀ {d p k : ℕ} (hpk : p + k = d) (hp : 1 ≤ p) (hk : 1 ≤ k)
-    (O : OrthGroup d) (U : Set (Euc d)) (_hU : IsBoundedPosOpen U) (T : ℝ) (_hT : 0 < T),
-    rieszMean 1 U T ≤ negRieszTrace 1 (sectionPotential hpk hp hk O U T)
-  section_moment_eq : ∀ {d p k : ℕ} (hpk : p + k = d) (hp : 1 ≤ p) (hk : 1 ≤ k)
-    (O : OrthGroup d) (U : Set (Euc d)) (_hU : IsBoundedPosOpen U) (T : ℝ) (_hT : 0 < T),
-    momentIntegral 1 (sectionPotential hpk hp hk O U T) =
-      ∫ y : Euc k, rieszMean (1 + (k : ℝ) / 2) (affineSlice hpk O U y) T
-
-/-- Admissibility of an operator-valued Lieb–Thirring factor `A` in dimension `k` at order `γ = 1`. -/
-def AdmissibleLTConst (M : OpValuedLTModel) (k : ℕ) (A : ℝ) : Prop :=
-  ∀ V : M.Potential k, M.negRieszTrace 1 V ≤ A * weylConst 1 k * M.momentIntegral 1 V
-
-/-- **Cited Input — Peteranderl (2026), Theorem 1(ii)** (`arXiv:2612.37724v1`):
-For all sufficiently large `k`, `A_k^{LT} = 1` holds in `M`. -/
-def PeteranderlThm1ii (M : OpValuedLTModel) : Prop :=
-  ∃ k0 : ℕ, ∀ k : ℕ, k0 ≤ k → AdmissibleLTConst M k 1
-
-/-- **Cited Input — Read and Schulz (2026), eq. (2.1)** (`arXiv:2609.10478v2`):
-The 1D operator-valued Lieb–Thirring inequality holds with constant `4 / (3 √3 π)` in `M`. -/
-def ReadSchulz21 (M : OpValuedLTModel) : Prop :=
-  ∀ V : M.Potential 1,
-    M.negRieszTrace 1 V ≤ (4 / (3 * Real.sqrt 3 * Real.pi)) * M.momentIntegral 1 V
-
-/-- **Cited Input — Laptev and Weidl (1999), Theorem 3.1** (`arXiv:math-ph/9903007v2`):
-The sharp operator-valued Lieb–Thirring inequality at order `γ = 3/2` holds with constant
-`L_{3/2, m}` in `M`. -/
-def LaptevWeidlThm31 (M : OpValuedLTModel) : Prop :=
-  ∀ (m : ℕ), 1 ≤ m → ∀ V : M.Potential m,
-    M.negRieszTrace (3 / 2) V ≤ weylConst (3 / 2) m * M.momentIntegral (3 / 2) V
-
-/-! ## 3. Brascamp–Lieb–Luttinger (1974), Theorem 3.4 -/
+/-! ## Brascamp–Lieb–Luttinger (1974), Theorem 3.4 -/
 
 open Classical in
 /-- **Cited Input — Brascamp, Lieb, and Luttinger (1974), Theorem 3.4**
@@ -439,7 +380,7 @@ def BrascampLiebLuttingerThm34 : Prop :=
             then (1 : ℝ) else 0)
         ∂(stdGaussMat m d))
 
-/-! ## 4. Nemes (2021), Theorem 1.2 and (1.5) -/
+/-! ## Nemes (2021), Theorem 1.2 and (1.5) -/
 
 /-- **Cited Input — Nemes (2021), Theorem 1.2 and (1.5)** (`arXiv:2010.13069v2`, `α = 0, N = 3`):
 Enveloping lower bound for the `j`-th positive zero `b_j = airyZero j` of `x ↦ Ai(-x)`,
@@ -449,7 +390,7 @@ def NemesThm12 : Prop :=
     let u : ℝ := (3 * Real.pi / 2) * (((j + 1 : ℕ) : ℝ) - 1 / 4)
     u ^ ((2 : ℝ) / 3) * (1 + 5 / (48 * u ^ 2) - 5 / (36 * u ^ 4)) ≤ airyZero (j + 1)
 
-/-! ## 5. Salato (2025), Section 5, (39) (Friedland–Hayman spherical two-phase inequality) -/
+/-! ## Salato (2025), Section 5, (39) (Friedland–Hayman spherical two-phase inequality) -/
 
 /-- The unique nonnegative root `α ≥ 0` of `α (α + N - 2) = λ` for `N ≥ 3`, `λ ≥ 0`. -/
 def sphericalCharExponent (N : ℕ) (lam : ℝ) : ℝ :=
@@ -481,165 +422,155 @@ def SalatoSphericalTwoPhase : Prop :=
         sphereAvg (Nat.le_of_succ_le (Nat.le_of_succ_le hN)) (fun w => (f2 w) ^ 2)
       2 ≤ sphericalCharExponent N lam1 + sphericalCharExponent N lam2
 
+/- The following definitions come from different modules. At each module
+boundary, start a fresh cache of automatically generated helper lemmas,
+as Lean does when compiling the files separately. This keeps the names of
+proofs for numeric literals and type class instances identical. -/
+run_cmd Lean.modifyEnv fun env => Lean.Meta.auxLemmasExt.setState env {}
 
-/-! ## Analytic, Spectral, Geometric, and Probabilistic Input Interfaces -/
+namespace LT
+/-- Spectral data of a single positive finite-rank operator. Different cells
+may use different orthonormal families. Zero is the empty family. -/
+structure Frame (p : ℕ) where
+  m : ℕ
+  φ : Fin m → Euc p → ℝ
+  smooth : ∀ j, ContDiff ℝ (∞ : WithTop ℕ∞) (φ j)
+  compact : ∀ j, HasCompactSupport (φ j)
+  orth : ∀ i j, l2Inner (φ i) (φ j) = if i = j then 1 else 0
+  val : Fin m → ℝ
+  nonneg : ∀ j, 0 ≤ val j
 
-/-! ## S1. Dirichlet heat-kernel interfaces (§3 & §6) -/
+variable {p k n : ℕ}
 
-/-- Bridge covariance matrix `Q_{ij} = min(s_i, s_j) - s_i s_j` for times `s : Fin r → ℝ`. -/
-def bridgeCovMatrix {r : ℕ} (s : Fin r → ℝ) : Matrix (Fin r) (Fin r) ℝ :=
-  Matrix.of fun i j => min (s i) (s j) - s i * s j
+def Frame.form (V : Frame p) (u : Euc p → ℝ) : ℝ :=
+  ∑ j, V.val j * l2Inner u (V.φ j) ^ 2
 
-/-- Sectional Dirichlet heat-trace-to-bridge inequality (§3): fixed-plane sectional heat trace
-bounded by the finite-time Gaussian bridge stay-in-`U` integral (used by Theorem 1.1 and
-Theorem 7.1). -/
-structure SectionalHeatBridgeStandard where
-  sectional_heat_le_bridge_prob : ∀ {d p k r : ℕ} (hpk : p + k = d) (_hp : 1 ≤ p) (_hr : 1 ≤ r)
-    (O : OrthGroup d) (U : Set (Euc d)) (_hU : IsBoundedPosOpen U) {t : ℝ} (_ht : 0 < t)
-    (s : Fin r → ℝ) (_hs : ∀ i, 0 < s i ∧ s i < 1) (_hmono : StrictMono s),
-    (4 * Real.pi * t) ^ ((p : ℝ) / 2) *
-      (∫ y : Euc k, heatTrace (affineSlice hpk O U y) t) ≤
-    ∫ x in U,
-      ∫ W : Fin r → Fin p → ℝ,
-        (if ∀ j : Fin r,
-            x + actOrth O (embedFirst d p (hpk ▸ Nat.le_add_right p k)
-              (matVecApply (psdSqrt ((2 * t) • bridgeCovMatrix s)) W j)) ∈ U
-          then (1 : ℝ) else 0)
-      ∂(stdGaussMat r p)
+def Frame.moment (V : Frame p) (q : ℝ) : ℝ :=
+  ∑ j, (V.val j) ^ q
 
-/-- Convex-domain Dirichlet heat-kernel diagonal half-space reflection interface (§6, used only
-by Theorem 6.1). -/
-structure ConvexHeatKernelStandard where
-  kernel : ∀ {p : ℕ}, Set (Euc p) → ℝ → Euc p → Euc p → ℝ
-  heatTrace_eq_integral_diag : ∀ {p : ℕ}, 1 ≤ p → ∀ {S : Set (Euc p)}, IsBoundedPosOpen S →
-    ∀ {t : ℝ}, 0 < t → heatTrace S t = ∫ x in S, kernel S t x x
-  /-- Half-space reflection domination for convex bounded open `G`: at each `x ∈ G`,
-  `p_G(t; x, x) ≤ (4πt)^{-p/2} (1 - exp(-dist(x, ∂G)² / t))`. -/
-  kernel_diag_le_halfSpace : ∀ {p : ℕ}, 1 ≤ p → ∀ {G : Set (Euc p)},
-    IsBoundedPosOpen G → Convex ℝ G → ∀ {t : ℝ}, 0 < t → ∀ x ∈ G,
-      kernel G t x x ≤
-        (4 * Real.pi * t) ^ (-((p : ℝ) / 2)) *
-          (1 - Real.exp (-(Metric.infDist x (frontier G) ^ 2) / t))
-  kernel_diag_integrable : ∀ {p : ℕ}, 1 ≤ p → ∀ {G : Set (Euc p)},
-    IsBoundedPosOpen G → ∀ {t : ℝ}, 0 < t → IntegrableOn (fun x => kernel G t x x) G volume
+def trial (g : Fin n → Euc p × Euc k → ℝ) : Prop :=
+  (∀ i, ContDiff ℝ (∞ : WithTop ℕ∞) (g i)) ∧
+  (∀ i, HasCompactSupport (g i)) ∧
+  ∀ i j, (∫ y, l2Inner (fun x => g i (x,y)) (fun x => g j (x,y))) =
+    if i = j then 1 else 0
 
-/-! ## S2. Standard Brownian bridge & Dirichlet Feynman–Kac for `-½ d²/dx² + a x` (§§4–5) -/
+def kinetic (f : Euc p × Euc k → ℝ) : ℝ :=
+  ∫ x, energy (fun y => f (x,y))
 
-/-- Probabilistic background for Sections 4–5: continuous Brownian bridge `(B_s)`, Cameron–Martin
-tilting, Dirichlet Feynman–Kac for `-½ d²/dx² + a x`, and fixed-grid polar-coordinate weak
-convergence on `B_R`. (Layer-cake, dyadic grid approximation, and radius monotonicity of
-`gaussOverlapProb` are proved in `PolyaHighDim.Proofs.BridgeLimitAndRanks`.) -/
-structure BrownianBridgeAiryStandard where
-  Ω : Type
-  instMeas : MeasurableSpace Ω
-  P : @Measure Ω instMeas
-  isProb : @IsProbabilityMeasure Ω instMeas P
-  B : Ω → ℝ → ℝ
-  B_continuous : ∀ w : Ω, ContinuousOn (B w) (Set.Icc 0 1)
-  B_zero : ∀ w : Ω, B w 0 = 0
-  B_measurable : ∀ s : ℝ, @Measurable Ω ℝ instMeas _ (fun w => B w s)
-  bridgeMax : Ω → ℝ
-  bridgeInt : Ω → ℝ
-  bridgeMax_eq : ∀ w : Ω, bridgeMax w = sSup ((B w) '' Set.Icc 0 1)
-  bridgeInt_eq : ∀ w : Ω, bridgeInt w = ∫ s in Set.Icc (0 : ℝ) 1, B w s
-  bridgeMax_measurable : @Measurable Ω ℝ instMeas _ bridgeMax
-  bridgeInt_measurable : @Measurable Ω ℝ instMeas _ bridgeInt
-  /-- Tilted bridge functional `H(a) = E[exp(-max_{0 ≤ s ≤ 1} (a B_s + (a²/2) s(1-s)))]`. -/
-  H_full : ℝ → ℝ
-  H_full_eq : ∀ a : ℝ,
-    H_full a =
-      ∫ w, Real.exp (-(sSup ((fun s => a * B w s + a ^ 2 / 2 * s * (1 - s)) '' Set.Icc 0 1))) ∂P
-  /-- Cameron–Martin / Girsanov tilting for the Brownian bridge by `exp(a Y - a²/24)`. -/
-  bridge_tilt_eq : ∀ a : ℝ, 0 < a →
-    H_full a = Real.exp (-(a ^ 2) / 24) * ∫ w, Real.exp (a * bridgeInt w - a * bridgeMax w) ∂P
-  /-- Dirichlet Feynman–Kac formula for `-½ d²/dx² + a x` on `(0, ∞)` with Airy eigenvalues
-  `(a²/2)^{1/3} b_j`. -/
-  airy_feynman_kac : ∀ a : ℝ, 0 < a →
-    (∫ x in Set.Ioi (0 : ℝ),
-      ∫ w, (if bridgeMax w < x then Real.exp (-a * (x - bridgeInt w)) else 0) ∂P)
-    = Real.sqrt (2 * Real.pi) *
-        ∑' j : ℕ, Real.exp (-((a ^ 2 / 2) ^ ((1 : ℝ) / 3) * airyZero (j + 1)))
-  /-- Fixed-grid polar-coordinate weak convergence on the ball `B_R` (Section 4):
-  for a fixed finite grid `s : Fin r → (0, 1)` and `p(d)/d → 1` (`1 ≤ p(d) ≤ d` for `d ≥ 1`),
-  at `R √E = d^{3/2} / a` and `t = (1 - d^{-1/4}) d / (2 E)`, `J_{p(d), 2 t Q}(B_R)` converges
-  to `E[exp(-bridgeGridMax a s (B w))]`. -/
-  fixed_grid_ball_tendsto : ∀ (a : ℝ), 0 < a → ∀ {r : ℕ} (_hr : 1 ≤ r) (s : Fin r → ℝ),
-    (∀ i, 0 < s i ∧ s i < 1) → StrictMono s →
-    ∀ (pSeq : ℕ → ℕ) (hp : ∀ d, 1 ≤ d → 1 ≤ pSeq d ∧ pSeq d ≤ d),
-      Tendsto (fun d : ℕ => (pSeq d : ℝ) / (d : ℝ)) atTop (nhds 1) →
-      ∀ ε : ℝ, 0 < ε →
-        ∃ d0 : ℕ, ∃ hd0 : 1 ≤ d0, ∀ d : ℕ, ∀ hd : d0 ≤ d,
-          ∀ (R E : ℝ), 0 < R → 0 < E →
-            R * Real.sqrt E = (d : ℝ) ^ ((3 : ℝ) / 2) / a →
-            let t := (1 - (d : ℝ) ^ (-(1 : ℝ) / 4)) * ((d : ℝ) / 2) / E
-            gaussOverlapProb (pSeq d) (hp d (le_trans hd0 hd)).2 ((2 * t) • bridgeCovMatrix s)
-              (Metric.ball 0 R) ≤
-              (∫ w, Real.exp (-(bridgeGridMax a s (B w))) ∂P) + ε
+/-- Restriction of the operator-valued Lieb–Thirring bound to orthonormal
+trials. The left hand side sums powers of the positive parts of the
+expectations of V + Δ. By the variational principle (or scalar Jensen for
+the spectral measures), this is bounded by the corresponding trace for
+orders at least one. The sets D give a simple potential, zero elsewhere. -/
+def FiniteLT (k : ℕ) (γ q L : ℝ) : Prop :=
+  ∀ {p n : ℕ}, 1 ≤ p → ∀ (g : Fin n → Euc p × Euc k → ℝ), trial g →
+    ∀ (N : ℕ) (V : Fin N → Frame p) (D : Fin N → Set (Euc k)),
+    (∀ j, MeasurableSet (D j)) → (∀ j, Bornology.IsBounded (D j)) →
+    Pairwise (fun i j => Disjoint (D i) (D j)) →
+    (∑ i, (max ((∑ j, ∫ y in D j, (V j).form (fun x => g i (x,y))) -
+      kinetic (g i)) 0) ^ γ) ≤ L * ∑ j, volume.real (D j) * (V j).moment q
 
-/-! ## S3. Convex geometry background (§6) -/
+/-- Peteranderl, arXiv:2612.37724, (1.2) and Theorem 1(ii), γ = 1. -/
+def Peteranderl : Prop :=
+  ∃ k₀ : ℕ, ∀ k : ℕ, k₀ ≤ k → FiniteLT k 1 (1 + (k:ℝ)/2) (weylConst 1 k)
 
-/-- Convex-geometry and 4D Neumann-cube covering inputs used in Section 6 (Theorem 6.1). -/
-structure ConvexGeometryStandard where
-  /-- Euclidean isoperimetric inequality for bounded open convex sets: `S(U) / |U| ≥ d / R_U`. -/
-  isoperimetric : ∀ {d : ℕ}, 2 ≤ d → ∀ {U : Set (Euc d)},
-    IsBoundedPosOpen U → Convex ℝ U →
-      (d : ℝ) / volRadius U ≤ surfaceArea U / vol U
-  /-- Inner parallel volume root concavity + Steiner derivative `-S / (d V)` for bounded open
-  convex sets. -/
-  inner_parallel_root_tangent : ∀ {d : ℕ}, 2 ≤ d → ∀ {U : Set (Euc d)},
-    IsBoundedPosOpen U → Convex ℝ U → ∀ {h : ℝ}, 0 ≤ h →
-      (vol {x ∈ U | h < Metric.infDist x (frontier U)}) ^ ((1 : ℝ) / d) ≤
-        (vol U) ^ ((1 : ℝ) / d) * max (1 - h * (surfaceArea U / vol U) / (d : ℝ)) 0
-  /-- Projected boundary area `projArea U e = ∫_{∂U} |ν · e| dS` and its rotation average. -/
-  projArea : ∀ {d : ℕ}, Set (Euc d) → Euc d → ℝ
-  projArea_nonneg : ∀ {d : ℕ} (U : Set (Euc d)) (e : Euc d), 0 ≤ projArea U e
-  projArea_continuous : ∀ {d : ℕ} {U : Set (Euc d)},
-    IsBoundedPosOpen U → Convex ℝ U → Continuous (projArea U)
-  projArea_rot_avg_le : ∀ {d : ℕ}, 1 ≤ d → ∀ {U : Set (Euc d)},
-    IsBoundedPosOpen U → Convex ℝ U →
-    ∀ (i : Fin d),
-      (∫ O : OrthGroup d, (projArea U (actOrth O (EuclideanSpace.single i 1))) ^ 2 ∂(haarProbOd d))
-        ≤ (surfaceArea U) ^ 2 / (d : ℝ)
-  /-- Outer tangent bound for adding `L Q` along an orthonormal 4-frame `O`. -/
-  outer_cube_root_tangent : ∀ {d : ℕ} (hd : 5 ≤ d), ∀ {U : Set (Euc d)},
-    IsBoundedPosOpen U → Convex ℝ U → ∀ (O : OrthGroup d) {L : ℝ}, 0 ≤ L →
-      let M := ∑ i : Fin 4, projArea U (actOrth O (EuclideanSpace.single ⟨i.1, Nat.lt_of_lt_of_le (Nat.lt_succ_of_lt i.2) hd⟩ 1))
-      let Q := {v : Euc d | (∀ i : Fin 4, |v ⟨i.1, Nat.lt_of_lt_of_le (Nat.lt_succ_of_lt i.2) hd⟩| ≤ L) ∧
-                            (∀ i : Fin d, 4 ≤ i.1 → v i = 0)}
-      (vol (closure U + (actOrth O '' Q))) ^ ((1 : ℝ) / d) ≤
-        (vol U) ^ ((1 : ℝ) / d) * (1 + L * M / ((d : ℝ) * vol U))
-  /-- Inner depth tangent bound for `K_h = {x : x + h (B ∩ P) ⊂ closure U + L Q}`. -/
-  inner_depth_root_tangent : ∀ {d : ℕ} (hd : 5 ≤ d), ∀ {U : Set (Euc d)},
-    IsBoundedPosOpen U → Convex ℝ U → ∀ (O : OrthGroup d) {L h : ℝ}, 0 ≤ L → 0 ≤ h →
-      let M := ∑ i : Fin 4, projArea U (actOrth O (EuclideanSpace.single ⟨i.1, Nat.lt_of_lt_of_le (Nat.lt_succ_of_lt i.2) hd⟩ 1))
-      let Q := {v : Euc d | (∀ i : Fin 4, |v ⟨i.1, Nat.lt_of_lt_of_le (Nat.lt_succ_of_lt i.2) hd⟩| ≤ L) ∧
-                            (∀ i : Fin d, 4 ≤ i.1 → v i = 0)}
-      let Pball := {v : Euc d | (∀ i : Fin 4, v ⟨i.1, Nat.lt_of_lt_of_le (Nat.lt_succ_of_lt i.2) hd⟩ = 0) ∧ ‖v‖ ≤ h}
-      let Kh := {x : Euc d | ∀ v ∈ Pball, x + actOrth O v ∈ closure U + (actOrth O '' Q)}
-      (vol Kh) ^ ((1 : ℝ) / d) ≤
-        (vol U) ^ ((1 : ℝ) / d) *
-          max (1 + ((L + h) * M - h * surfaceArea U) / ((d : ℝ) * vol U)) 0
-  /-- Neumann-cube × Dirichlet-base product covering and orthant lattice count (eq. (6.4)). -/
-  neumann_cube_dirichlet_base : ∀ {d : ℕ} (hd : 5 ≤ d), ∀ {U : Set (Euc d)},
-    IsBoundedPosOpen U → Convex ℝ U → ∀ (O : OrthGroup d) {L h : ℝ}, 0 < L → 0 ≤ h →
-      let Q := {v : Euc d | (∀ i : Fin 4, |v ⟨i.1, Nat.lt_of_lt_of_le (Nat.lt_succ_of_lt i.2) hd⟩| ≤ L) ∧
-                            (∀ i : Fin d, 4 ≤ i.1 → v i = 0)}
-      let Pball := {v : Euc d | (∀ i : Fin 4, v ⟨i.1, Nat.lt_of_lt_of_le (Nat.lt_succ_of_lt i.2) hd⟩ = 0) ∧ ‖v‖ ≤ h}
-      let W := closure U + (actOrth O '' Q)
-      let Kh := {x : Euc d | ∀ v ∈ Pball, x + actOrth O v ∈ W}
-      ∃ (n : ℕ) (G : Fin n → Set (Euc (d - 4))),
-        (∀ j, IsBoundedPosOpen (G j) ∧ Convex ℝ (G j)) ∧
-        (∑ j : Fin n, L ^ 4 * vol (G j)) ≤ vol W ∧
-        (∑ j : Fin n, L ^ 4 * vol {x ∈ G j | h ≤ Metric.infDist x (frontier (G j))}) ≤ vol Kh ∧
-        (dirichletCount U 1 : ℝ) ≤
-          ∑ j : Fin n,
-            ((dirichletCount (G j) 1 : ℝ) +
-             4 * L * weylConst 0 1 * rieszMean (1 / 2) (G j) 1 +
-             6 * L ^ 2 * weylConst 0 2 * rieszMean 1 (G j) 1 +
-             4 * L ^ 3 * weylConst 0 3 * rieszMean (3 / 2) (G j) 1 +
-             L ^ 4 * weylConst 0 4 * rieszMean 2 (G j) 1)
+/-- Read and Schulz, arXiv:2609.10478, (2.1). -/
+def ReadSchulz : Prop :=
+  FiniteLT 1 1 (3/2) (4 / (3 * Real.sqrt 3 * Real.pi))
 
-/-! ## S4. Parallel-section fiber assembly interface (§7) -/
+/-- Laptev and Weidl, arXiv:math-ph/9903007, Theorem 2.1 (2.6), the line
+case of Theorem 3.1, applied to the potential −V with γ = 3/2. -/
+def LaptevWeidl : Prop :=
+  FiniteLT 1 (3/2) 2 (weylConst (3/2) 1)
+
+end LT
+
+run_cmd Lean.modifyEnv fun env => Lean.Meta.auxLemmasExt.setState env {}
+
+open ProbabilityTheory
+
+def StandardBridgeLaw {Ω : Type*} [MeasurableSpace Ω] (P : Measure Ω)
+    (B : Ω → ℝ → ℝ) : Prop :=
+  ∀ (r : ℕ) (s : Fin r → ℝ), (∀ i, 0 ≤ s i ∧ s i ≤ 1) → ∀ c : Fin r → ℝ,
+    ∃ σ : NNReal, (σ : ℝ) = (∑ i, ∑ j, c i * c j * (min (s i) (s j) - s i * s j)) ∧
+      HasLaw (fun w => ∑ i, c i * B w (s i)) (gaussianReal 0 σ) P
+
+/-- Darling (1983), *On the supremum of a certain Gaussian process*.
+The normalization here is Janson, *Brownian excursion area, Wright's
+constants in graph enumeration, and other Brownian areas* (2007),
+arXiv:0704.2289 equations (18) and (80). The zeros are positive magnitudes.
+The input uses only the usual centered, continuous bridge of length one. -/
+def Darling1983 : Prop :=
+  ∀ {Ω : Type} [MeasurableSpace Ω] (P : Measure Ω) [IsProbabilityMeasure P]
+    (B : Ω → ℝ → ℝ), (∀ w, ContinuousOn (B w) (Icc 0 1)) →
+    (∀ w, B w 0 = 0) → (∀ t, Measurable (fun w => B w t)) → StandardBridgeLaw P B →
+    ∀ a : ℝ, 0 < a →
+    (∫ w, Real.exp (-a * (sSup (B w '' Icc 0 1) - ∫ t in Icc (0:ℝ) 1, B w t)) ∂P) =
+      Real.sqrt (2 * Real.pi) * a * ∑' j : ℕ,
+        Real.exp (-((2:ℝ) ^ (-(1:ℝ) / 3) * airyZero (j + 1) * a ^ ((2:ℝ)/3)))
+
+run_cmd Lean.modifyEnv fun env => Lean.Meta.auxLemmasExt.setState env {}
+
+namespace ConvexBody
+variable {d : ℕ}
+
+def supportAt (A : Set (Euc d)) (ν : Euc d) :=
+  sSup ((fun x => inner ℝ ν x) '' A)
+
+structure FirstVariation (U : Set (Euc d)) (μ : Measure (Euc d)) : Prop where
+  finite : IsFiniteMeasure μ
+  unit : ∀ᵐ ν ∂μ, ‖ν‖ = 1
+  total : μ.real univ = surfaceArea U
+  mass : (∫ ν, supportAt (closure U) ν ∂μ) = d * vol U
+  first : ∀ A : Set (Euc d), IsCompact A → Convex ℝ A → A.Nonempty →
+    Integrable (supportAt A) μ ∧
+      vol A ^ ((1:ℝ) / d) * (d * vol U) ≤
+        vol U ^ ((1:ℝ) / d) * ∫ ν, supportAt A ν ∂μ
+
+/-- Classical Minkowski first inequality, integral representation and
+the first variation in the direction of the unit ball. See Schneider
+and Weil, Stochastic and Integral Geometry, Section 14.3, (14.20)–(14.23)
+and (14.30). The comparison includes lower-dimensional bodies. -/
+def MinkowskiFirst : Prop :=
+  ∀ {d : ℕ}, 2 ≤ d → ∀ {U : Set (Euc d)}, IsBoundedPosOpen U → Convex ℝ U →
+    ∃ μ : Measure (Euc d), FirstVariation U μ
+
+end ConvexBody
+
+namespace Cubes
+
+abbrev Mode := Fin 4 → ℕ
+
+def cube (a : Euc 4) (L : ℝ) : Set (Euc 4) :=
+  {x | ∀ i, a i < x i ∧ x i < a i + L}
+
+def freq (L : ℝ) (k : Mode) := (Real.pi / L)^2 * ∑ i, (k i : ℝ)^2
+
+def coeff (D : Set (Euc 4)) (ψ f : Euc 4 → ℝ) :=
+  ∫ x in D, ψ x * f x
+
+/-- Scalar variational form of Fourier cosine expansion in a box.
+The first inequality is Bessel. The second keeps a finite set of low
+frequencies and bounds the energy of the orthogonal remainder by its
+first possible eigenvalue. See Gittins and Larson, arXiv:1703.10249,
+Section 1.3 (3), and Laugesen, arXiv:1203.2344, Theorem 4.1, (5.1),
+(5.3) and (9.3). Take products of four normalized interval cosines.
+This is a statement on the form domain, so the smooth trial function
+itself need not satisfy a boundary condition. -/
+def CosineExpansion : Prop :=
+  ∀ (a : Euc 4) (L : ℝ), 0 < L →
+    ∃ ψ : Mode → Euc 4 → ℝ, (∀ k, Continuous (ψ k)) ∧
+      ∀ f : Euc 4 → ℝ, ContDiff ℝ (∞ : WithTop ℕ∞) f →
+        ∀ S : Finset Mode,
+        (∑ k ∈ S, (coeff (cube a L) (ψ k) f)^2) ≤ (∫ x in cube a L, f x ^2) ∧
+        ∀ T : ℝ, (∀ k ∉ S, T ≤ freq L k) →
+          T * (∫ x in cube a L, f x ^2) ≤
+            (∫ x in cube a L, gradSq f x) +
+            ∑ k ∈ S, (T - freq L k) * (coeff (cube a L) (ψ k) f)^2
+
+end Cubes
+
+/-! ## The remaining assumption from the paper for Theorem 7.1 -/
 
 /-- Random 4-frame sectional penalty and averaged trace assembly input for Section 7
 (Theorem 7.1), packaging the §7.1–§7.3 divergence-form Yang, cyclic trace, and two-caps radial
@@ -665,199 +596,47 @@ structure ParallelSectionStandard where
                     (C_vol * κ * F1 - 4 * c_2) * Ig +
                     4 * Real.exp 1 * η * Vb
 
-/-! ## S5. Smooth Gaussian Sobolev & spectral transport background (§§9–11) -/
+/-! ## Version 3 comparison statements
 
-/-- Standard Gaussian density `(2π)^{-n/2} exp(-|x|²/2)` on `ℝ^n`. -/
-def gaussDensity {n : ℕ} (x : Euc n) : ℝ :=
-  (2 * Real.pi) ^ (-((n : ℝ) / 2)) * Real.exp (-(‖x‖ ^ 2) / 2)
+Each declaration has explicit parameters for its outside inputs.
+Only Theorem 7.1 also takes the paper's parallel-section estimate. -/
 
-/-- Gaussian `L²` norm squared `∫ g² dγ_n`. -/
-def gaussMass {n : ℕ} (g : Euc n → ℝ) : ℝ :=
-  ∫ x : Euc n, (g x) ^ 2 * gaussDensity x
+namespace V3
 
-/-- Gaussian gradient Dirichlet energy `∫ |∇g|² dγ_n`. -/
-def gaussEnergy {n : ℕ} (g : Euc n → ℝ) : ℝ :=
-  ∫ x : Euc n, gradSq g x * gaussDensity x
-
-/-- Gaussian Rayleigh quotient `R(g) = ∫ |∇g|² dγ_n / ∫ g² dγ_n`. -/
-def gaussRayleigh {n : ℕ} (g : Euc n → ℝ) : ℝ :=
-  gaussEnergy g / gaussMass g
-
-/-- Smooth compactly supported nonnegative Gaussian test function predicate (excluding
-discontinuous indicator functions whose classical gradient vanishes a.e.). -/
-def IsSmoothGaussTest {n : ℕ} (g : Euc n → ℝ) : Prop :=
-  ContDiff ℝ (∞ : WithTop ℕ∞) g ∧ HasCompactSupport g ∧ ∀ x, 0 ≤ g x
-
-/-- Background Sobolev, spherical-limit, Poincaré, and spectral-transport inputs for Sections 9–11.
-Every function input carries `IsSmoothGaussTest` so classical gradients coincide with Sobolev
-gradients and every field is consistent and non-vacuous. -/
-structure TwoPhaseSobolevStandard where
-  /-- Polar-coordinate sphere-to-Gaussian scaling limit on concrete `sphereAvg`. -/
-  sphere_to_gauss_limit : ∀ {n : ℕ}, 1 ≤ n → ∀ (g : Euc n → ℝ),
-    IsSmoothGaussTest g →
-    let f : ∀ N, Euc N → ℝ := fun N w =>
-      g (WithLp.toLp 2 (fun i : Fin n =>
-        Real.sqrt (N : ℝ) * (if h : i.1 < N then w ⟨i.1, h⟩ else 0)))
-    Tendsto (fun N : ℕ =>
-      if hN : 1 ≤ N then sphereAvg hN (fun w => (f N w) ^ 2) else 0)
-      atTop (nhds (gaussMass g)) ∧
-    Tendsto (fun N : ℕ =>
-      if hN : 1 ≤ N then sphereAvg hN (sphereGradSq (f N)) / (N : ℝ) else 0)
-      atTop (nhds (gaussEnergy g))
-  /-- 3D radial lifting identity for smooth compactly supported `g_1, g_2` supported in `x_1 < 0`
-  (vanishing on `x_1 ≥ 0`): gives smooth compactly supported `G_1, G_2` on `ℝ^{n+2}` with
-  `gaussMass G_i = 2 gaussMass g_i` and `gaussEnergy G_i = 2 (gaussEnergy g_i - gaussMass g_i)`. -/
-  radial_lift_gauss : ∀ {n : ℕ} (hn : 1 ≤ n), ∀ (g1 g2 : Euc n → ℝ),
-    IsSmoothGaussTest g1 → IsSmoothGaussTest g2 →
-    (∀ x, g1 x * g2 x = 0) →
-    (∀ x : Euc n, 0 ≤ x ⟨0, hn⟩ → g1 x = 0 ∧ g2 x = 0) →
-    0 < gaussMass g1 → 0 < gaussMass g2 →
-    ∃ (G1 G2 : Euc (n + 2) → ℝ),
-      IsSmoothGaussTest G1 ∧ IsSmoothGaussTest G2 ∧
-      (∀ z, G1 z * G2 z = 0) ∧
-      gaussMass G1 = 2 * gaussMass g1 ∧
-      gaussMass G2 = 2 * gaussMass g2 ∧
-      gaussEnergy G1 = 2 * (gaussEnergy g1 - gaussMass g1) ∧
-      gaussEnergy G2 = 2 * (gaussEnergy g2 - gaussMass g2)
-  /-- Gaussian conjugation + ball-cover Poincaré + linear cutoff + translation by `-√a`
-  (Lemma 9.1 Sobolev step, strictly on smooth compactly supported tests). -/
-  conjugate_cutoff_poincare : ∀ (d : ℕ) (hd : 2 ≤ d),
-    ∃ C_d : ℝ, 0 < C_d ∧
-    ∀ {a : ℝ}, 0 < a → a ≤ 1 →
-      ∀ (g1 g2 : Euc d → ℝ),
-        IsSmoothGaussTest g1 → IsSmoothGaussTest g2 →
-        (∀ x, g1 x * g2 x = 0) →
-        0 < gaussMass g1 → 0 < gaussMass g2 →
-        (∀ p : Euc d, 0 < p ⟨0, Nat.le_of_succ_le hd⟩ →
-          vol ({x | g1 x > 0 ∨ g2 x > 0} ∩ Metric.ball p a) ≤
-            (1 / 2) * vol (Metric.ball p a)) →
-        ∃ (h1 h2 : Euc d → ℝ),
-          IsSmoothGaussTest h1 ∧ IsSmoothGaussTest h2 ∧
-          (∀ x, h1 x * h2 x = 0) ∧
-          (∀ x : Euc d, 0 ≤ x ⟨0, Nat.le_of_succ_le hd⟩ → h1 x = 0 ∧ h2 x = 0) ∧
-          0 < gaussMass h1 ∧ 0 < gaussMass h2 ∧
-          gaussRayleigh h1 + gaussRayleigh h2 ≤ gaussRayleigh g1 + gaussRayleigh g2 + C_d * Real.sqrt a
-  /-- Highest dense ball center `p` via ball Poincaré + boundedness (§11 step 1). -/
-  highest_dense_ball : ∀ (d : ℕ) (hd : 2 ≤ d),
-    ∀ (δ : ℝ), 0 < δ → δ < (1 / 2) * unitBallVol d →
-    ∃ h0 : ℝ, 0 < h0 ∧
-      ∀ (U : Set (Euc d)), IsBoundedPosOpen U → 1 ≤ dirichletCount U 1 →
-        ∀ {h : ℝ}, 0 < h → h ≤ h0 →
-          ∃ p : Euc d,
-            δ * h ^ d ≤ vol (U ∩ Metric.ball p h) ∧
-            ∀ q : Euc d, p ⟨0, Nat.le_of_succ_le hd⟩ < q ⟨0, Nat.le_of_succ_le hd⟩ →
-              vol (U ∩ Metric.ball q h) ≤ δ * h ^ d
-  /-- Spectral evolution `u_s = e^{sH} u` + cutoff + radial deformation transport (§§9.2–11),
-  consuming Lemma 9.1 strictly on `IsSmoothGaussTest` pairs. -/
-  spectral_evolution_and_radial_transport : ∀ (d : ℕ) (hd : 2 ≤ d),
-    ∃ (δ_max C_ev C_cut c_rad C_vol : ℝ),
-      0 < δ_max ∧ δ_max < (1 / 2) * unitBallVol d ∧
-      0 < C_ev ∧ 0 < C_cut ∧ 0 < c_rad ∧ 0 < C_vol ∧
-      ∀ (U : Set (Euc d)), IsBoundedPosOpen U → 2 ≤ dirichletCount U 1 →
-        ∀ (p : Euc d) {h : ℝ}, 0 < h → h ≤ 1 / 4 →
-          δ_max * h ^ d ≤ vol (U ∩ Metric.ball p h) →
-          (∀ q : Euc d, p ⟨0, Nat.le_of_succ_le hd⟩ < q ⟨0, Nat.le_of_succ_le hd⟩ →
-            vol (U ∩ Metric.ball q h) ≤ δ_max * h ^ d) →
-          ∀ (C_a : ℝ), 0 < C_a →
-            (∀ {a : ℝ}, 0 < a → a ≤ 1 →
-              ∀ (g1 g2 : Euc d → ℝ),
-                IsSmoothGaussTest g1 → IsSmoothGaussTest g2 →
-                (∀ x, g1 x * g2 x = 0) →
-                0 < gaussMass g1 → 0 < gaussMass g2 →
-                (∀ q : Euc d, 0 < q ⟨0, Nat.le_of_succ_le hd⟩ →
-                  vol ({x | g1 x > 0 ∨ g2 x > 0} ∩ Metric.ball q a) ≤
-                    (1 / 2) * vol (Metric.ball q a)) →
-                4 - C_a * Real.sqrt a ≤ gaussRayleigh g1 + gaussRayleigh g2) →
-            let θ := C_cut * Real.exp (C_ev * C_a) * h ^ (d + 2)
-            θ ≤ 1 / 8 →
-            ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 / 20 → 4 * θ ≤ c_rad * ε →
-              ∃ G_tilde : Set (Euc d),
-                IsBoundedPosOpen G_tilde ∧
-                dirichletCount U 1 - 1 ≤ dirichletCount G_tilde 1 ∧
-                vol G_tilde ≤
-                  vol (U \ Metric.closedBall p h) + C_vol * ε * (vol U) ^ (1 - 1 / (d : ℝ))
-
-
-
-/-! ## Main Theorem Statements -/
-
-/-- **Theorem 1.1 (main `1.825` bound):**
-Assuming an operator-valued Lieb–Thirring model `M : OpValuedLTModel` satisfying Peteranderl
-Theorem 1(ii) (`PeteranderlThm1ii M`), together with Berezin–Li–Yau (`BerezinLiYau`),
-Harrell–Hermi Theorem 2.1 (`HarrellHermiThm21`), Brascamp–Lieb–Luttinger Theorem 3.4
-(`BrascampLiebLuttingerThm34`), Nemes Theorem 1.2 (`NemesThm12`), the sectional heat-trace
-bridge comparison (`SectionalHeatBridgeStandard`), and the Brownian-bridge / Airy Feynman–Kac /
-fixed-grid ball limit interface (`BrownianBridgeAiryStandard`), there exists `d0 ≥ 2` such that
-for every `d ≥ d0`, every open set `U ⊂ ℝ^d` of positive finite volume (`IsFiniteVolOpen U`),
-and every integer `1 ≤ n ≤ (1.825 √d)^d`,
-`4π² (n / (ω_d |U|))^{2/d} < λ_n(U)`. -/
 theorem theorem_1_1
-    (M : OpValuedLTModel)
-    (hPet : PeteranderlThm1ii M)
-    (hBLY : BerezinLiYau)
-    (hHH : HarrellHermiThm21)
-    (hBLL : BrascampLiebLuttingerThm34)
-    (hNemes : NemesThm12)
-    (hHeat : SectionalHeatBridgeStandard)
-    (hBB : BrownianBridgeAiryStandard) :
+    (hPet : LT.Peteranderl)
+    (hBLY : BerezinLiYau) (hHH : HarrellHermiThm21) (hBLL : BrascampLiebLuttingerThm34)
+    (hNemes : NemesThm12) (hD : Darling1983) :
     ∃ d0 : ℕ, 2 ≤ d0 ∧ ∀ d : ℕ, d0 ≤ d →
       ∀ (U : Set (Euc d)), IsFiniteVolOpen U →
         ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ (1.825 * Real.sqrt (d : ℝ)) ^ d →
           polyaWeylEnergy d (vol U) n < dirichletEig U n := by sorry
 
-/-- **Theorem 1.1 (`1.610` variant, §1):**
-Assuming an operator-valued Lieb–Thirring model `M : OpValuedLTModel` satisfying Read–Schulz
-(2.1) (`ReadSchulz21 M`) and Laptev–Weidl Theorem 3.1 (`LaptevWeidlThm31 M`), together with
-`BerezinLiYau`, `HarrellHermiThm21`, `BrascampLiebLuttingerThm34`, `NemesThm12`,
-`SectionalHeatBridgeStandard`, and `BrownianBridgeAiryStandard`, there exists `d0 ≥ 2` such that
-for every `d ≥ d0`, every open set `U ⊂ ℝ^d` of positive finite volume (`IsFiniteVolOpen U`),
-and every integer `1 ≤ n ≤ (1.610 √d)^d`,
-`4π² (n / (ω_d |U|))^{2/d} < λ_n(U)`. -/
 theorem theorem_1_1_rs_lw
-    (M : OpValuedLTModel)
-    (hRS : ReadSchulz21 M)
-    (hLW : LaptevWeidlThm31 M)
-    (hBLY : BerezinLiYau)
-    (hHH : HarrellHermiThm21)
-    (hBLL : BrascampLiebLuttingerThm34)
-    (hNemes : NemesThm12)
-    (hHeat : SectionalHeatBridgeStandard)
-    (hBB : BrownianBridgeAiryStandard) :
+    (hRS : LT.ReadSchulz) (hLW : LT.LaptevWeidl)
+    (hBLY : BerezinLiYau) (hHH : HarrellHermiThm21) (hBLL : BrascampLiebLuttingerThm34)
+    (hNemes : NemesThm12) (hD : Darling1983) :
     ∃ d0 : ℕ, 2 ≤ d0 ∧ ∀ d : ℕ, d0 ≤ d →
       ∀ (U : Set (Euc d)), IsFiniteVolOpen U →
         ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ (1.610 * Real.sqrt (d : ℝ)) ^ d →
           polyaWeylEnergy d (vol U) n < dirichletEig U n := by sorry
 
-/-- **Theorem 1.1 (`1.423` unsliced variant, §1):**
-Assuming `BerezinLiYau`, `HarrellHermiThm21`, `BrascampLiebLuttingerThm34`, `NemesThm12`,
-`SectionalHeatBridgeStandard`, and `BrownianBridgeAiryStandard` (with no operator-valued
-Lieb–Thirring hypothesis), there exists `d0 ≥ 2` such that for every `d ≥ d0`, every open set
-`U ⊂ ℝ^d` of positive finite volume (`IsFiniteVolOpen U`), and every integer
-`1 ≤ n ≤ (1.423 √d)^d`, `4π² (n / (ω_d |U|))^{2/d} < λ_n(U)`. -/
 theorem theorem_1_1_unsliced
     (hBLY : BerezinLiYau)
     (hHH : HarrellHermiThm21)
     (hBLL : BrascampLiebLuttingerThm34)
     (hNemes : NemesThm12)
-    (hHeat : SectionalHeatBridgeStandard)
-    (hBB : BrownianBridgeAiryStandard) :
+    (hD : Darling1983) :
     ∃ d0 : ℕ, 2 ≤ d0 ∧ ∀ d : ℕ, d0 ≤ d →
       ∀ (U : Set (Euc d)), IsFiniteVolOpen U →
         ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ (1.423 * Real.sqrt (d : ℝ)) ^ d →
           polyaWeylEnergy d (vol U) n < dirichletEig U n := by sorry
 
-/-- **Theorem 3.1:**
-Assuming only Brascamp–Lieb–Luttinger Theorem 3.4 (`BrascampLiebLuttingerThm34`), for all
-`d ≥ 1`, `r ≥ 1`, and real symmetric positive semidefinite `r × r` matrices `Q` (`Q.PosSemidef`):
-(a) for every `1 ≤ p < d`, the Gaussian overlap inequality `J_{p,Q}(U) ≤ J_{p,Q}(B_R)` holds
-    for every open set `U ⊂ ℝ^d` of positive finite volume (`IsFiniteVolOpen U`) if and only if
-    `Q.rank ≤ d`;
-(b) for `p = d`, `J_{d,Q}(U) ≤ J_{d,Q}(B_R)` holds for every `IsFiniteVolOpen U`. -/
 theorem theorem_3_1
     (hBLL : BrascampLiebLuttingerThm34)
     {d r : ℕ} (hd : 1 ≤ d) (hr : 1 ≤ r)
     (Q : Matrix (Fin r) (Fin r) ℝ) (hQ : Q.PosSemidef) :
-    (∀ (p : ℕ) (hp1 : 1 ≤ p) (hpd : p < d),
+    (∀ (p : ℕ) (_hp1 : 1 ≤ p) (hpd : p < d),
       (∀ (U : Set (Euc d)), IsFiniteVolOpen U →
         gaussOverlapProb p (le_of_lt hpd) Q U ≤
           gaussOverlapProb p (le_of_lt hpd) Q (equalVolBall U)) ↔
@@ -865,20 +644,11 @@ theorem theorem_3_1
     (∀ (U : Set (Euc d)), IsFiniteVolOpen U →
       gaussOverlapProb d le_rfl Q U ≤ gaussOverlapProb d le_rfl Q (equalVolBall U)) := by sorry
 
-/-- **Theorem 6.1:**
-Assuming `BerezinLiYau`, `HarrellHermiThm21`, the convex heat-kernel diagonal half-space
-reflection interface (`ConvexHeatKernelStandard`), and the convex-geometry / 4D Neumann-cube
-covering interface (`ConvexGeometryStandard`), there exist constants `C > 0`, `c > 0`, and
-`d0 ≥ 5` such that for all `d ≥ d0` and every bounded open convex set `U ⊂ ℝ^d` of positive
-volume (`IsBoundedPosOpen U`, `Convex ℝ U`):
-(a) for every `E > 0`, `C / d ≤ surfaceArea U / (vol U * √E)` implies
-    `N_U(E) < L_{0,d} |U| E^{d/2}`;
-(b) for every integer `1 ≤ n ≤ (c d)^d`, `4π² (n / (ω_d |U|))^{2/d} < λ_n(U)`. -/
 theorem theorem_6_1
     (hBLY : BerezinLiYau)
     (hHH : HarrellHermiThm21)
-    (hHeat : ConvexHeatKernelStandard)
-    (hConv : ConvexGeometryStandard) :
+    (hM : ConvexBody.MinkowskiFirst)
+    (hCos : Cubes.CosineExpansion) :
     ∃ (C c : ℝ) (d0 : ℕ), 0 < C ∧ 0 < c ∧ 5 ≤ d0 ∧ ∀ d : ℕ, d0 ≤ d →
       ∀ (U : Set (Euc d)), IsBoundedPosOpen U → Convex ℝ U →
         (∀ E : ℝ, 0 < E →
@@ -887,41 +657,22 @@ theorem theorem_6_1
         (∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ (c * (d : ℝ)) ^ d →
           polyaWeylEnergy d (vol U) n < dirichletEig U n) := by sorry
 
-/-- **Theorem 7.1:**
-Assuming `BerezinLiYau`, `HarrellHermiThm21`, `BrascampLiebLuttingerThm34`, `NemesThm12`,
-`SectionalHeatBridgeStandard`, `BrownianBridgeAiryStandard`, and the Section 7 parallel-section
-fiber assembly interface (`ParallelSectionStandard`), there exist constants `c > 0` and `d0 ≥ 5`
-such that for all `d ≥ d0`, every `1 ≤ m < d`, every bounded open set `U ⊂ ℝ^d` of positive
-volume (`IsBoundedPosOpen U`) whose parallel `m`-sections `sectionAt m _ U y` are convex (or
-empty) for almost every `y ∈ ℝ^{d-m}`, and every integer `1 ≤ n ≤ (c √(d m))^d`,
-`4π² (n / (ω_d |U|))^{2/d} < λ_n(U)`. -/
 theorem theorem_7_1
     (hBLY : BerezinLiYau)
     (hHH : HarrellHermiThm21)
     (hBLL : BrascampLiebLuttingerThm34)
     (hNemes : NemesThm12)
-    (hHeat : SectionalHeatBridgeStandard)
-    (hBB : BrownianBridgeAiryStandard)
+    (hD : Darling1983)
     (hPar : ParallelSectionStandard) :
     ∃ (c : ℝ) (d0 : ℕ), 0 < c ∧ 5 ≤ d0 ∧ ∀ d : ℕ, d0 ≤ d →
-      ∀ (m : ℕ) (hm1 : 1 ≤ m) (hmd : m < d),
+      ∀ (m : ℕ) (_hm1 : 1 ≤ m) (hmd : m < d),
         ∀ (U : Set (Euc d)), IsBoundedPosOpen U →
           (∀ᵐ y : Euc (d - m), Convex ℝ (sectionAt m (le_of_lt hmd) U y)) →
           ∀ n : ℕ, 1 ≤ n → (n : ℝ) ≤ (c * Real.sqrt ((d : ℝ) * (m : ℝ))) ^ d →
             polyaWeylEnergy d (vol U) n < dirichletEig U n := by sorry
 
-/-- **Theorem 8.1:**
-Assuming `BerezinLiYau`, Salato Section 5 (39) (`SalatoSphericalTwoPhase`), and the two-phase
-Gaussian Sobolev / spectral-transport interface (`TwoPhaseSobolevStandard`), for each dimension
-`d ≥ 2` there exist constants `c_d > 0` and `c'_d > 0` such that for every `j ≥ 1`:
-(a) `c_d j^{-(d-1)/2} ≤ m_{j+1} - m_j ≤ m_1`;
-(b) `1 + c'_d j^{-(d+1)/2} ≤ Λ_{j+1} / Λ_j`;
-(c) for any open set `U ⊂ ℝ^d` of volume `1` (`IsFiniteVolOpen U`, `vol U = 1`) attaining
-    `λ_j(U) = Λ_j`, `1 + c'_d j^{-(d+1)/2} ≤ λ_{j+1}(U) / λ_j(U)`.
-No existence or regularity of optimal sets is assumed. -/
 theorem theorem_8_1
     (hBLY : BerezinLiYau)
-    (hSob : TwoPhaseSobolevStandard)
     (hSal : SalatoSphericalTwoPhase)
     (d : ℕ) (hd : 2 ≤ d) :
     ∃ (c_d c'_d : ℝ), 0 < c_d ∧ 0 < c'_d ∧ ∀ j : ℕ, 1 ≤ j →
@@ -933,14 +684,7 @@ theorem theorem_8_1
         1 + c'_d * (j : ℝ) ^ (-(((d : ℝ) + 1) / 2)) ≤
           dirichletEig U (j + 1) / dirichletEig U j) := by sorry
 
-/-- **Theorem 8.2:**
-Assuming Salato Section 5 (39) (`SalatoSphericalTwoPhase`) and the two-phase Gaussian Sobolev /
-spectral-transport interface (`TwoPhaseSobolevStandard`), for every dimension `d ≥ 2` there
-exists `b_d > 0` such that for every bounded open set `U ⊂ ℝ^d` (`IsOpen U`,
-`Bornology.IsBounded U`) with `N_U(1) ≥ 2`, there exists a bounded open set `G̃ ⊂ ℝ^d`
-satisfying `N_{G̃}(1) ≥ N_U(1) - 1` and `|G̃| ≤ |U| - b_d (1 + |U|)^{-(d-1)/2}`. -/
 theorem theorem_8_2
-    (hSob : TwoPhaseSobolevStandard)
     (hSal : SalatoSphericalTwoPhase)
     (d : ℕ) (hd : 2 ≤ d) :
     ∃ b_d : ℝ, 0 < b_d ∧
@@ -950,5 +694,5 @@ theorem theorem_8_2
           dirichletCount U 1 - 1 ≤ dirichletCount G_tilde 1 ∧
           vol G_tilde ≤ vol U - b_d * (1 + vol U) ^ (-(((d : ℝ) - 1) / 2)) := by sorry
 
-
+end V3
 end PolyaHighDim

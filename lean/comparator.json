@@ -3,14 +3,14 @@
   "solution_module": "RegistrySolution",
   "definition_names": [],
   "theorem_names": [
-    "PolyaHighDim.theorem_1_1",
-    "PolyaHighDim.theorem_1_1_rs_lw",
-    "PolyaHighDim.theorem_1_1_unsliced",
-    "PolyaHighDim.theorem_3_1",
-    "PolyaHighDim.theorem_6_1",
-    "PolyaHighDim.theorem_7_1",
-    "PolyaHighDim.theorem_8_1",
-    "PolyaHighDim.theorem_8_2"
+    "PolyaHighDim.V3.theorem_1_1",
+    "PolyaHighDim.V3.theorem_1_1_rs_lw",
+    "PolyaHighDim.V3.theorem_1_1_unsliced",
+    "PolyaHighDim.V3.theorem_3_1",
+    "PolyaHighDim.V3.theorem_6_1",
+    "PolyaHighDim.V3.theorem_7_1",
+    "PolyaHighDim.V3.theorem_8_1",
+    "PolyaHighDim.V3.theorem_8_2"
   ],
   "permitted_axioms": [
     "propext",

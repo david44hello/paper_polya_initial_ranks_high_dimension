@@ -1660,7 +1660,7 @@ private lemma measurable_affineSlice_eig {d p k : ℕ} (hpk : p + k = d) (hp : 1
     rw [heq]
     exact (isOpen_affineSlice_eig_lt hpk hp O hU n c).measurableSet
 
-private lemma integrable_affineSlice_rieszMean (hBLY : BerezinLiYau) {d p k : ℕ} (hpk : p + k = d)
+lemma integrable_affineSlice_rieszMean (hBLY : BerezinLiYau) {d p k : ℕ} (hpk : p + k = d)
     (hp : 1 ≤ p) (O : OrthGroup d) {U : Set (Euc d)} (hU : IsBoundedPosOpen U)
     {q T : ℝ} (hq : 1 ≤ q) (hT : 0 < T) :
     Integrable fun y : Euc k => rieszMean q (affineSlice hpk O U y) T := by
@@ -1944,12 +1944,23 @@ private lemma integrable_affineSlice_heatTrace (hBLY : BerezinLiYau) {d p k : �
 
 /-! ## 6. Count-to-heat-trace bounds (2.4) and prefactor limits -/
 
+/-- The only slicing property used in the rank calculation. -/
+def SectionalEstimate (k : ℕ) (A : ℝ) : Prop :=
+  ∀ {d p : ℕ} (hpk : p + k = d), 1 ≤ p → ∀ (O : OrthGroup d)
+    {U : Set (Euc d)}, IsBoundedPosOpen U → ∀ {T : ℝ}, 0 < T →
+    rieszMean 1 U T ≤ A * weylConst 1 k *
+      ∫ y : Euc k, rieszMean (1 + (k : ℝ) / 2) (affineSlice hpk O U y) T
+
+theorem sectional_of_model {M : OpValuedLTModel} {k : ℕ} {A : ℝ}
+    (hk : 1 ≤ k) (h : AdmissibleLTConst M k A) : SectionalEstimate k A :=
+  fun hpk hp O _ hU _ hT => sectional_riesz_le M hpk hp hk h O hU hT
+
 /-- Sliced shifted-Riesz-mean to heat-trace bound (§2.3, pre-count form used for unbounded
 exhaustion keeping the closed endpoint): -/
-theorem rieszMean_one_le_sliced_heat_trace (M : OpValuedLTModel) (hBLY : BerezinLiYau)
+theorem rieszMean_one_le_sectional_heat_trace (hBLY : BerezinLiYau)
     (hHH : HarrellHermiThm21)
     {d p k : ℕ} (hpk : p + k = d) (hp : 1 ≤ p) (hk : 2 ≤ k) {A : ℝ} (hA : 0 < A)
-    (hLT : AdmissibleLTConst M k A) (O : OrthGroup d)
+    (hLT : SectionalEstimate k A) (O : OrthGroup d)
     {U : Set (Euc d)} (hU : IsBoundedPosOpen U) {E : ℝ} (hE : 0 < E)
     (hd : 2 ≤ d) :
     let D : ℝ := (d : ℝ) / 2
@@ -1979,7 +1990,7 @@ theorem rieszMean_one_le_sliced_heat_trace (M : OpValuedLTModel) (hBLY : Berezin
   have hL1k_pos : 0 < weylConst 1 k := weylConst_pos (by norm_num) k
   have hLq_pos : 0 < weylConst (1 + (k : ℝ) / 2) p := weylConst_pos (by positivity) p
   -- Step 1: sectional Riesz inequality (2.2)
-  have hsec := sectional_riesz_le M hpk hp (by omega : 1 ≤ k) hLT O hU hT_pos
+  have hsec := hLT hpk hp O hU hT_pos
   -- Step 2: pointwise slice Laplace-gamma bound
   have hpkR : (p : ℝ) + (k : ℝ) = (d : ℝ) := by exact_mod_cast hpk
   have hq_exp : (1 + (k : ℝ) / 2) + (p : ℝ) / 2 = D + 1 := by dsimp only [D]; linarith
@@ -2089,6 +2100,23 @@ theorem rieszMean_one_le_sliced_heat_trace (M : OpValuedLTModel) (hBLY : Berezin
     rw [← hcoeff_eq]; ring
   rw [hlhs_f, hrhs_f] at hfinal
   exact hfinal
+
+/-- The original model-based interface is retained for the version 2 proof. -/
+theorem rieszMean_one_le_sliced_heat_trace (M : OpValuedLTModel) (hBLY : BerezinLiYau)
+    (hHH : HarrellHermiThm21)
+    {d p k : ℕ} (hpk : p + k = d) (hp : 1 ≤ p) (hk : 2 ≤ k) {A : ℝ} (hA : 0 < A)
+    (hLT : AdmissibleLTConst M k A) (O : OrthGroup d)
+    {U : Set (Euc d)} (hU : IsBoundedPosOpen U) {E : ℝ} (hE : 0 < E)
+    (hd : 2 ≤ d) :
+    let D : ℝ := (d : ℝ) / 2
+    let t : ℝ := (1 - (d : ℝ) ^ (-(1 : ℝ) / 4)) * D / E
+    let T : ℝ := E * (1 + 1 / D)
+    let C_d : ℝ := A * (1 + 1 / D) ^ D / gammaUpperTail (D + 2) (t * T)
+    (D / E) * rieszMean 1 U T / (weylConst 0 d * E ^ D) ≤
+      C_d * ((4 * Real.pi * t) ^ ((p : ℝ) / 2) *
+        ∫ y : Euc k, heatTrace (affineSlice hpk O U y) t) :=
+  rieszMean_one_le_sectional_heat_trace hBLY hHH hpk hp hk hA
+    (sectional_of_model (by omega) hLT) O hU hE hd
 
 /-- Unsliced shifted-Riesz-mean to heat-trace bound (§2.3, third estimate, pre-count form): -/
 theorem rieszMean_two_le_unsliced_heat_trace (hBLY : BerezinLiYau) (hHH : HarrellHermiThm21)

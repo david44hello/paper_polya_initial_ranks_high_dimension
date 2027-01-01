@@ -18,8 +18,9 @@ if [[ ! -s FROZEN_STATEMENTS_SHA256SUMS ]]; then
     echo "Missing or empty release input: FROZEN_STATEMENTS_SHA256SUMS" >&2
     exit 1
 fi
-sha256sum -c FROZEN_STATEMENTS_SHA256SUMS
+sha256sum --strict -c FROZEN_STATEMENTS_SHA256SUMS
 
+python3 -B scripts/audit.py --test
 python3 -B scripts/audit.py --scan
 
 if [[ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]]; then
@@ -29,6 +30,6 @@ if [[ ! -f .lake/packages/mathlib/.lake/build/lib/lean/Mathlib.olean ]]; then
     fi
     lake exe cache get
 fi
-lake --no-cache build
+# The audit builds all default targets, then checks the reports from PrintAxioms.lean.
 python3 -B scripts/audit.py
 echo 'PASS Build, source scan and mapped declaration audit.'

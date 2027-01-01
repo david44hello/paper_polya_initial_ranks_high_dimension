@@ -5,6 +5,7 @@ public import PolyaHighDim.Defs.Core
 public import PolyaHighDim.Inputs.Published
 public import PolyaHighDim.Inputs.Standard
 public import PolyaHighDim.Proofs.CoreSpectral
+public import PolyaHighDim.Proofs.GaussPerturbation
 
 /-!
 # Sections 9–11: Two-Phase Gaussian Inequality, Radial Margin Algebra, and Theorem 8.2
@@ -145,7 +146,6 @@ private theorem contDiff_scaledCoordProj (n N : ℕ) :
 For disjoint smooth compactly supported nonnegative functions `g_1, g_2` on `ℝ^n` (`n ≥ 1`),
 `R(g_1) + R(g_2) ≥ 2`, deduced from Salato §5 (39) via sphere-to-Gaussian scaling. -/
 theorem gauss_two_phase
-    (hSob : TwoPhaseSobolevStandard)
     (hSal : SalatoSphericalTwoPhase)
     {n : ℕ} (hn : 1 ≤ n)
     (g1 g2 : Euc n → ℝ)
@@ -159,8 +159,8 @@ theorem gauss_two_phase
   let f2 : ∀ N, Euc N → ℝ := fun N w =>
     g2 (WithLp.toLp 2 (fun i : Fin n =>
       Real.sqrt (N : ℝ) * (if h : i.1 < N then w ⟨i.1, h⟩ else 0)))
-  have hlim1 := hSob.sphere_to_gauss_limit hn g1 hg1
-  have hlim2 := hSob.sphere_to_gauss_limit hn g2 hg2
+  have hlim1 := sphere_to_gauss_limit hn g1 hg1
+  have hlim2 := sphere_to_gauss_limit hn g2 hg2
   let lam1 : ℕ → ℝ := fun N =>
     if hN : 1 ≤ N then
       sphereAvg hN (sphereGradSq (f1 N)) / sphereAvg hN (fun w => (f1 N w) ^ 2)
@@ -223,7 +223,6 @@ theorem gauss_two_phase
 If both `g_1, g_2` vanish on `x_1 ≥ 0`, then `R(g_1) + R(g_2) ≥ 4`, proved by 3D radial lifting
 and equation (9.1). -/
 theorem gauss_half_space_four
-    (hSob : TwoPhaseSobolevStandard)
     (hSal : SalatoSphericalTwoPhase)
     {n : ℕ} (hn : 1 ≤ n)
     (g1 g2 : Euc n → ℝ)
@@ -233,8 +232,8 @@ theorem gauss_half_space_four
     (hm1 : 0 < gaussMass g1) (hm2 : 0 < gaussMass g2) :
     4 ≤ gaussRayleigh g1 + gaussRayleigh g2 := by
   obtain ⟨G1, G2, hG1, hG2, hG_disj, hGm1, hGm2, hGe1, hGe2⟩ :=
-    hSob.radial_lift_gauss hn g1 g2 hg1 hg2 hdisj hhalf hm1 hm2
-  have h2 := gauss_two_phase hSob hSal (by omega : 1 ≤ n + 2) G1 G2 hG1 hG2 hG_disj
+    radial_lift_gauss hn g1 g2 hg1 hg2 hdisj hhalf hm1 hm2
+  have h2 := gauss_two_phase hSal (by omega : 1 ≤ n + 2) G1 G2 hG1 hG2 hG_disj
     (by linarith) (by linarith)
   have hR1 : gaussRayleigh G1 = gaussRayleigh g1 - 1 := by
     unfold gaussRayleigh; rw [hGe1, hGm1]; have := ne_of_gt hm1; field_simp
@@ -247,7 +246,6 @@ For `d ≥ 2`, there exists `C_d > 0` such that for any `0 < a ≤ 1` and smooth
 disjoint nonnegative `g_1, g_2` whose positivity union occupies at most half of every `a`-ball
 centered in `x_1 > 0`, `R(g_1) + R(g_2) ≥ 4 - C_d √a`. -/
 theorem lemma_9_1
-    (hSob : TwoPhaseSobolevStandard)
     (hSal : SalatoSphericalTwoPhase)
     (d : ℕ) (hd : 2 ≤ d) :
     ∃ C_d : ℝ, 0 < C_d ∧
@@ -260,11 +258,11 @@ theorem lemma_9_1
           vol ({x | g1 x > 0 ∨ g2 x > 0} ∩ Metric.ball p a) ≤
             (1 / 2) * vol (Metric.ball p a)) →
         4 - C_d * Real.sqrt a ≤ gaussRayleigh g1 + gaussRayleigh g2 := by
-  obtain ⟨C_d, hCd_pos, hpert⟩ := hSob.conjugate_cutoff_poincare d hd
+  obtain ⟨C_d, hCd_pos, hpert⟩ := conjugate_cutoff_poincare d hd
   refine ⟨C_d, hCd_pos, fun ha0 ha1 g1 g2 hg1 hg2 hdisj hm1 hm2 hsparse => ?_⟩
   obtain ⟨h1, h2, hh1, hh2, hhdisj, hhhalf, hhm1, hhm2, hRle⟩ :=
     hpert ha0 ha1 g1 g2 hg1 hg2 hdisj hm1 hm2 hsparse
-  have h4 := gauss_half_space_four hSob hSal (by omega : 1 ≤ d) h1 h2 hh1 hh2 hhdisj hhhalf hhm1 hhm2
+  have h4 := gauss_half_space_four hSal (by omega : 1 ≤ d) h1 h2 hh1 hh2 hhdisj hhhalf hhm1 hhm2
   linarith
 
 /-! ## Section 10: Core radial deformation & Hardy margin inequalities (Lemma 10.1) -/
@@ -314,7 +312,7 @@ theorem theorem_8_2_proof
           IsOpen G_tilde ∧ Bornology.IsBounded G_tilde ∧
           dirichletCount U 1 - 1 ≤ dirichletCount G_tilde 1 ∧
           vol G_tilde ≤ vol U - b_d * (1 + vol U) ^ (-(((d : ℝ) - 1) / 2)) := by
-  obtain ⟨C_a, hCa_pos, hLem91⟩ := lemma_9_1 hSob hSal d hd
+  obtain ⟨C_a, hCa_pos, hLem91⟩ := lemma_9_1 hSal d hd
   obtain ⟨δ_max, C_ev, C_cut, c_rad, C_vol, hδ_pos, hδ_lt, hCev, hCcut, hcrad, hCvol, hTrans⟩ :=
     hSob.spectral_evolution_and_radial_transport d hd
   obtain ⟨h0, hh0_pos, hDense⟩ := hSob.highest_dense_ball d hd δ_max hδ_pos hδ_lt
